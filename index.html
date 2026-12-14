@@ -73,12 +73,8 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
 .view{display:grid;gap:12px;min-width:0}
 
 /* home */
-.hero{display:grid;gap:12px;padding:12px 16px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
-.hero-top{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted);padding-bottom:11px;border-bottom:1px solid var(--line)}
-.uni{flex:none;width:30px;height:30px;border-radius:50%;display:block}
-.hero-main{display:flex;align-items:center;gap:14px;min-width:0}
-.mark{flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;overflow:hidden}
-.mark svg,.mark img{width:76px;height:76px;display:block}
+.hero{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.uni{flex:none;width:68px;height:68px;border-radius:50%;display:block}
 .hero-text{display:grid;gap:2px;min-width:0}
 .hero-text b{font:800 23px/1.1 var(--f-display);text-wrap:balance}
 .hero-text span{font-size:13.5px;color:var(--muted)}
@@ -319,14 +315,11 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     <p id="setupNote" class="notice warn" hidden>Sistem kurulum aşamasında. Rezervasyonlar kısa süre içinde açılacak.</p>
     <p id="movedNote" class="notice" hidden></p>
     <div class="hero">
-      <div class="hero-top"><img id="uniLogo" class="uni" alt="" width="30" height="30" hidden><span id="kurumName">Burdur Mehmet Akif Ersoy Üniversitesi</span></div>
-      <div class="hero-main">
-        <div class="mark" id="heroMark" aria-hidden="true"></div>
-        <div class="hero-text">
-          <b id="labName">Merkez Laboratuvarı</b>
-          <span>Cihaz rezervasyonu</span>
-          <span class="hours" id="hoursLine">HER GÜN 09:00–21:00</span>
-        </div>
+      <img id="uniLogo" class="uni" alt="Burdur Mehmet Akif Ersoy Üniversitesi logosu" width="68" height="68" hidden>
+      <div class="hero-text">
+        <b id="labName">Merkez Laboratuvarı</b>
+        <span id="kurumName">Burdur Mehmet Akif Ersoy Üniversitesi</span>
+        <span class="hours" id="hoursLine">HER GÜN 09:00–21:00</span>
       </div>
     </div>
     <p class="lead">Rezervasyon yapmak istediğiniz cihazı seçin.</p>
@@ -401,7 +394,6 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     kabin: { img: "cihaz-kabin.jpg", svg: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="4.5" width="35" height="32" rx="3.5"/><path d="M6.5 11.5h35"/><path d="M11 8h6" stroke-width="2.2"/><rect x="11" y="15.5" width="26" height="15" rx="1.5" fill="var(--surface)"/><path d="M15 27.5l7-8.5M21 28.5l5.5-6.5" stroke-width="2" opacity=".55"/><path d="M24 17.5v6.5m-2.4-2.4L24 24l2.4-2.4" stroke-width="1.9" stroke="var(--acc)"/><path d="M11 36.5v6.5M37 36.5v6.5"/><path d="M8.5 43.5h5M34.5 43.5h5"/></svg>' },
     hucre: { img: "cihaz-hucre.jpg", svg: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6.5h29l4 4v20a2.5 2.5 0 0 1-2.5 2.5H8.5A2.5 2.5 0 0 1 6 30.5V9a2.5 2.5 0 0 1 2.5-2.5z" fill="var(--surface)"/><g stroke="none"><circle cx="13" cy="13.5" r="3" fill="var(--acc)"/><circle cx="21" cy="13.5" r="3" fill="var(--acc)"/><circle cx="29" cy="13.5" r="3" fill="var(--acc)" opacity=".55"/><circle cx="37" cy="13.5" r="3" fill="currentColor" opacity=".25"/><circle cx="13" cy="21.5" r="3" fill="var(--acc)"/><circle cx="21" cy="21.5" r="3" fill="var(--acc)" opacity=".55"/><circle cx="29" cy="21.5" r="3" fill="currentColor" opacity=".25"/><circle cx="37" cy="21.5" r="3" fill="currentColor" opacity=".25"/></g><ellipse cx="30" cy="39" rx="13" ry="5" fill="var(--surface)"/><path d="M19 37.6c3.4 1.7 18.6 1.7 22 0" stroke-width="1.6" opacity=".6"/><circle cx="26" cy="38.6" r="1.1" fill="var(--acc)" stroke="none"/><circle cx="31.5" cy="39.4" r="1.1" fill="var(--acc)" stroke="none"/><circle cx="35" cy="38.2" r="1.1" fill="var(--acc)" stroke="none"/></svg>' }
   };
-  var MARK = { img: "amblem.png", svg: '<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="var(--pri)"/><rect x="200" y="118" width="112" height="26" rx="13" fill="var(--pri-ink)"/><path d="M222 140H290V214L371 351Q382 374 356 374H156Q130 374 141 351L222 214Z" fill="var(--pri-ink)"/><path d="M202 300L240 336L310 262" fill="none" stroke="var(--pri)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>' };
 
   var GUN = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
   var GUN_K = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
@@ -1627,11 +1619,6 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
   $("eyebrow").textContent = "Burdur MAKÜ · " + (CFG.laboratuvar || "Merkez Laboratuvarı");
   $("hoursLine").title = "Rezervasyon saatleri";
   $("hoursLine").textContent = (CLOSED.length ? "AÇIK GÜNLER " : "HER GÜN ") + CFG.basla + "–" + CFG.bitis;
-  if (MARK.img) {
-    var mi = el("img"); mi.alt = ""; mi.width = 76; mi.height = 76;
-    mi.addEventListener("error", function () { $("heroMark").innerHTML = MARK.svg; });
-    mi.src = IMG_BASE + MARK.img; $("heroMark").append(mi);
-  } else $("heroMark").innerHTML = MARK.svg;
   (function () { var u = $("uniLogo"); u.addEventListener("load", function () { u.hidden = false; }); u.src = IMG_BASE + "maku-logo.png"; })();
   $("setupNote").hidden = !SETUP;
   setStatus();
