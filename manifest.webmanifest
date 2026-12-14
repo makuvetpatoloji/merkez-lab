@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Merkez Laboratuvarı Rezervasyonu",
-  "short_name": "Merkez Lab",
-  "description": "Mikroskop, santrifüj, biyogüvenlik kabini ve hücre kültürü rezervasyonu · Burdur MAKÜ Merkez Laboratuvarı",
+  "name": "Merkez Laboratuvarı ve Hücre Kültürü",
+  "short_name": "Merkez Lab ve Hücre Kültürü",
+  "description": "Mikroskop, santrifüj, biyogüvenlik kabini ve hücre kültürü rezervasyonu · Burdur MAKÜ Merkez Laboratuvarı ve Hücre Kültürü",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",

@@ -3,16 +3,16 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<title>Merkez Laboratuvarı Rezervasyonu</title>
+<title>Merkez Laboratuvarı ve Hücre Kültürü Rezervasyonu</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Burdur Mehmet Akif Ersoy Üniversitesi Merkez Laboratuvarı cihaz rezervasyonu: mikroskop, santrifüj, biyogüvenlik kabini, hücre kültürü">
+<meta name="description" content="Burdur Mehmet Akif Ersoy Üniversitesi Merkez Laboratuvarı ve Hücre Kültürü cihaz rezervasyonu: mikroskop, santrifüj, biyogüvenlik kabini, hücre kültürü">
 <meta name="theme-color" content="#EEF3F3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B1B1E" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Merkez Lab">
+<meta name="apple-mobile-web-app-title" content="Merkez Lab ve Hücre Kültürü">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -317,7 +317,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
 <body>
 <header class="top">
   <div class="top-in">
-    <p class="eyebrow" id="eyebrow">Burdur MAKÜ · Merkez Laboratuvarı</p>
+    <p class="eyebrow" id="eyebrow">Burdur MAKÜ · Merkez Laboratuvarı ve Hücre Kültürü</p>
     <div class="title-row">
       <div class="title-l" style="display:flex;align-items:center;gap:10px;min-width:0">
         <button id="homeBtn" class="iconbtn" style="width:38px;height:38px;border-radius:11px" type="button" aria-label="Ana sayfaya dön" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -337,7 +337,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     <div class="hero">
       <img id="uniLogo" class="uni" alt="Burdur Mehmet Akif Ersoy Üniversitesi logosu" width="68" height="68" hidden>
       <div class="hero-text">
-        <b id="labName">Merkez Laboratuvarı</b>
+        <b id="labName">Merkez Laboratuvarı ve Hücre Kültürü</b>
         <span id="kurumName">Burdur Mehmet Akif Ersoy Üniversitesi</span>
         <span class="hours" id="hoursLine">HER GÜN 09:00–21:00</span>
       </div>
@@ -389,12 +389,12 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
   var SETUP = !GAS && (!API || API.indexOf("APPS_SCRIPT_ADRESI") >= 0);
   var CFG_KEY = "merkezlab.ayar";
   var FALLBACK = {
-    laboratuvar: "Merkez Laboratuvarı", kurum: "Burdur Mehmet Akif Ersoy Üniversitesi",
+    laboratuvar: "Merkez Laboratuvarı ve Hücre Kültürü", kurum: "Burdur Mehmet Akif Ersoy Üniversitesi",
     cihazlar: [
-      { id: "mikroskop", ad: "Mikroskop", etiket: "MİKROSKOP", kapatir: null },
-      { id: "santrifuj", ad: "Santrifüj", etiket: "SANTRİFÜJ", kapatir: null },
-      { id: "kabin", ad: "Biyogüvenlik kabini", etiket: "KABİN", kapatir: null },
-      { id: "hucre", ad: "Hücre kültürü", etiket: "HÜCRE KÜLTÜRÜ", kapatir: "hepsi" }
+      { id: "mikroskop", ad: "Mikroskop", etiket: "MİKROSKOP", kapatir: null, bosOlmali: null },
+      { id: "santrifuj", ad: "Santrifüj", etiket: "SANTRİFÜJ", kapatir: null, bosOlmali: null },
+      { id: "kabin", ad: "Biyogüvenlik kabini", etiket: "KABİN", kapatir: null, bosOlmali: null },
+      { id: "hucre", ad: "Hücre kültürü", etiket: "HÜCRE KÜLTÜRÜ", kapatir: "hepsi", bosOlmali: ["kabin"] }
     ],
     basla: "09:00", bitis: "21:00", adim: 30, kapaliGunler: [], uygulamaAdresi: "https://makuvetpatoloji.github.io/merkez-lab/"
   };
@@ -567,16 +567,35 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
   // Two devices cannot be used at the same time when they are the same device, or when one "closes" the other
   // (Hücre kültürü: kapatir "hepsi" → while it is booked the whole lab is closed, and it needs every device free).
   function covers(d, id) { var k = d && d.kapatir; return k === "hepsi" || (Array.isArray(k) && k.indexOf(id) >= 0); }
-  function clash(a, b) { return a === b || covers(DEV[a], b) || covers(DEV[b], a); }
-  function hasLinks(devId) { return DEVICES.some(function (d) { return d.id !== devId && clash(devId, d.id); }); }
+  function needs(d, id) { var k = d && d.bosOlmali; return k === "hepsi" || (Array.isArray(k) && k.indexOf(id) >= 0); }
+  // can a new booking on device a be made while device b is booked? No when it is the same device, when b closes a
+  // (cell culture closes the other three), or when a needs b free (cell culture needs the cabinet free)
+  function blocks(a, b) { return a === b || covers(DEV[b], a) || needs(DEV[a], b); }
+  function hasLinks(devId) { return DEVICES.some(function (d) { return d.id !== devId && (blocks(devId, d.id) || covers(DEV[devId], d.id)); }); }
+  function listTR(a, conj) { return a.length < 2 ? (a[0] || "") : a.slice(0, -1).join(", ") + " " + (conj || "ve") + " " + a[a.length - 1]; }
+  function capFirst(t) { t = String(t || ""); var c = t.charAt(0); c = c === "i" ? "İ" : c === "ı" ? "I" : c.toUpperCase(); return c + t.slice(1); }
+  // the device's rules in plain words, for its booking sheet and the note under its calendar
+  function relationText(dev) {
+    var others = DEVICES.filter(function (d) { return d.id !== dev.id; });
+    var closes = others.filter(function (d) { return covers(dev, d.id); });
+    var need = others.filter(function (d) { return needs(dev, d.id); });
+    var free = closes.filter(function (d) { return need.indexOf(d) < 0; });
+    var by = others.filter(function (d) { return covers(d, dev.id); });
+    var nm = function (d) { return lowFirst(d.ad); }, t = [];
+    if (closes.length) t.push(capFirst(lowFirst(dev.ad)) + " süresince " + listTR(closes.map(nm)) + " başka kimseye verilmez.");
+    if (need.length) t.push(capFirst(listTR(need.map(nm))) + " doluyken " + lowFirst(dev.ad) + " alınamaz" + (free.length ? "; " + listTR(free.map(nm), "ya da") + " dolu olsa da alınabilir." : "."));
+    if (by.length) t.push(capFirst(listTR(by.map(nm))) + " rezervasyonu olan saatlerde " + lowFirst(dev.ad) + " kullanılamaz.");
+    return t.join(" ");
+  }
   function isClosed(ds) { return CLOSED.indexOf(dow(ds)) >= 0; }
   function byStart(a, b) { return dk(a.start) - dk(b.start); }
   function activeFor(ds, devId) { return S.items.filter(function (it) { return it.status === "aktif" && it.date === ds && it.device === devId; }).sort(byStart); }
-  function locksFor(ds, devId) { return S.items.filter(function (it) { return it.status === "aktif" && it.date === ds && it.device !== devId && clash(devId, it.device); }).sort(byStart); }
+  function locksFor(ds, devId) { return S.items.filter(function (it) { return it.status === "aktif" && it.date === ds && it.device !== devId && blocks(devId, it.device); }).sort(byStart); }
   // the lab manager's maintenance / breakdown closures falling on this day for this device (whole-lab ones too)
   function closuresFor(ds, devId) {
     if (isClosed(ds)) return [];
-    return (S.closures || []).filter(function (c) { return (c.device === "hepsi" || c.device === devId) && c.from <= ds && ds <= c.to; })
+    // a closed cabinet also stops cell culture, which needs it free
+    return (S.closures || []).filter(function (c) { return (c.device === "hepsi" || c.device === devId || needs(DEV[devId], c.device)) && c.from <= ds && ds <= c.to; })
       .map(function (c) { return { kapali: true, id: "k" + c.id + ds, cid: c.id, device: c.device, date: ds, start: c.start, end: c.end, neden: c.neden, from: c.from, to: c.to, status: "aktif" }; })
       .sort(byStart);
   }
@@ -647,14 +666,12 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
   function legendFor(devId) {
     var box = $("legend"); box.replaceChildren();
     var items = [["l-free", "Boş"], ["l-busy", "Dolu (her kişi bir renk)"]];
-    if (hasLinks(devId)) items.push(["l-lock", DEV[devId].kapatir ? "Başka cihaz kullanımda" : "Hücre kültürü nedeniyle kapalı"]);
+    var by = DEVICES.filter(function (d) { return d.id !== devId && covers(d, devId); }).map(function (d) { return d.ad; });
+    var need = DEVICES.filter(function (d) { return d.id !== devId && needs(DEV[devId], d.id); }).map(function (d) { return lowFirst(d.ad); });
+    if (by.length) items.push(["l-lock", listTR(by) + " nedeniyle kapalı"]);
+    else if (need.length) items.push(["l-lock", capFirst(listTR(need)) + " dolu"]);
     if (S.loadedWeek === S.week && [0, 1, 2, 3, 4, 5, 6].some(function (i) { return closuresFor(addD(S.week, i), devId).length; })) items.push(["l-maint", "Bakım / arıza nedeniyle kapalı"]);
     items.forEach(function (x) { var s = el("span"); s.append(el("i", x[0]), document.createTextNode(x[1])); box.append(s); });
-  }
-  function lockName(devId) {
-    // the device(s) that close this one, for the legend and notes
-    var c = DEVICES.filter(function (d) { return d.id !== devId && covers(d, devId); });
-    return c.length ? c.map(function (d) { return lowFirst(d.ad); }).join(", ") : "";
   }
   function renderWeek() {
     var dev = DEV[S.section]; if (!dev) return;
@@ -704,13 +721,13 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     var o = devOf(it.device);
     var li = el("li", "bk lock");
     li.append(svgEl(LOCK), el("span", "tm", timeText(it)), el("span", "lk", o.etiket), el("span", "nm", it.name));
-    li.title = covers(o, devId) ? o.ad + " rezervasyonu nedeniyle bu saatlerde " + lowFirst(DEV[devId] ? DEV[devId].ad : devId) + " kullanılamaz" : o.ad + " bu saatlerde kullanımda";
+    li.title = covers(o, devId) ? o.ad + " rezervasyonu nedeniyle bu saatlerde " + lowFirst(DEV[devId] ? DEV[devId].ad : devId) + " kullanılamaz" : o.ad + " doluyken " + lowFirst(DEV[devId] ? DEV[devId].ad : devId) + " alınamaz";
     return li;
   }
-  function closureLine(it) {
+  function closureLine(it, devId) {
     var li = el("li", "bk maint");
     li.append(svgEl(BAN), el("span", "tm", isFullDay(it) ? "Tüm gün" : timeText(it)), el("span", "mt", upTR(it.neden === "Diğer" ? "Kapalı" : it.neden)),
-      el("span", "nm", it.device === "hepsi" ? "Laboratuvar kapalı" : "Cihaz kapalı"));
+      el("span", "nm", it.device === "hepsi" ? "Laboratuvar kapalı" : it.device === devId ? "Cihaz kapalı" : devOf(it.device).ad + " kapalı"));
     li.title = nedenText(it.neden);
     return li;
   }
@@ -739,7 +756,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     }
     if (list.length || locks.length || kap.length) {
       var ul = el("ul", "bks");
-      list.concat(locks, kap).sort(byStart).forEach(function (it) { ul.append(it.kapali ? closureLine(it) : it.device === dev.id ? bookingLine(it, colorOf(cmap, it)) : lockLine(it, dev.id)); });
+      list.concat(locks, kap).sort(byStart).forEach(function (it) { ul.append(it.kapali ? closureLine(it, dev.id) : it.device === dev.id ? bookingLine(it, colorOf(cmap, it)) : lockLine(it, dev.id)); });
       box.append(ul);
     }
     return box;
@@ -754,6 +771,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     var cl = closuresFor(ds, devId).filter(function (c) { return covering(c, now); })[0];
     if (cl) {
       var until = dk(cl.end) < GE ? ek(cl.end, "e") + " kadar" : cl.to === ds ? "gün sonuna kadar" : dayMonth(cl.to) + " dahil";
+      if (cl.device !== "hepsi" && cl.device !== devId) return ["maint", "Şu an alınamaz · " + lowFirst(devOf(cl.device).ad) + " kapalı · " + until];
       return ["maint", (cl.neden === "Bakım" ? "Bakımda" : nedenText(cl.neden)) + " · " + until];
     }
     var own = activeFor(ds, devId).filter(function (it) { return covering(it, now); })[0];
@@ -918,13 +936,12 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     B.tl = el("div", "btl"); B.tl.setAttribute("aria-hidden", "true");
     wrap.append(B.tl, axisEl());
     p.append(wrap);
-    if (hasLinks(dev.id)) {
-      p.append(el("p", "lockinfo", dev.kapatir
-        ? "Hücre kültürü süresince laboratuvardaki diğer cihazlar başka kimseye verilmez. Bu yüzden yalnızca hiçbir cihazın rezerve olmadığı saatler seçilebilir."
-        : "Taralı saatlerde " + lockName(dev.id) + " rezervasyonu olduğu için " + lowFirst(dev.ad) + " kullanılamaz."));
-    }
+    if (hasLinks(dev.id)) p.append(el("p", "lockinfo", relationText(dev)));
     var kp = closuresFor(sh.ds, dev.id);
-    if (kp.length) p.append(el("p", "lockinfo", "Turuncu taralı saatlerde " + (kp.some(function (c) { return c.device === "hepsi"; }) ? "laboratuvar" : lowFirst(dev.ad)) + " bakım ya da arıza nedeniyle kapalı."));
+    if (kp.length) {
+      var kw = kp.some(function (c) { return c.device === "hepsi"; }) ? "laboratuvar" : kp.some(function (c) { return c.device === dev.id; }) ? lowFirst(dev.ad) : lowFirst(devOf(kp[0].device).ad);
+      p.append(el("p", "lockinfo", "Turuncu taralı saatlerde " + kw + " bakım ya da arıza nedeniyle kapalı."));
+    }
     B.presets = el("div", "presets"); p.append(B.presets);
     var times = el("div", "times");
     var s1 = fieldSel("Başlangıç", "selStart"), s2 = fieldSel("Bitiş", "selEnd");
@@ -1820,8 +1837,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
   function footFor(dev) {
     var f = $("calFoot"); f.replaceChildren();
     var parts = ["Laboratuvar her gün " + CFG.basla + "–" + CFG.bitis + " arasında açık. Aynı cihazda saatler çakışamaz."];
-    if (dev.kapatir) parts.push("Hücre kültürü rezervasyonu süresince laboratuvardaki diğer cihazlar başka kimseye verilmez.");
-    else if (hasLinks(dev.id)) parts.push(lockName(dev.id).charAt(0).toLocaleUpperCase("tr-TR") + lockName(dev.id).slice(1) + " rezervasyonu olan saatlerde bu cihaz kullanılamaz.");
+    if (hasLinks(dev.id)) parts.push(relationText(dev));
     parts.push("Rezervasyonu yalnızca onu yapan kişi, saati gelmeden iptal edebilir. Takvimde yalnızca bugün ve sonrasındaki rezervasyonlar görünür.");
     f.append(document.createTextNode(parts.join(" ") + " Telefonunuz değiştiyse rezervasyonunuzu "));
     var b = el("button", null, "iptal kodunuzla geri getirin"); b.type = "button"; b.addEventListener("click", openCodeCancel);
@@ -1865,9 +1881,9 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
   setInterval(function () { if (!document.hidden && S.view === "home" && $("sheet").hidden) { renderHome(); renderMine(); } }, 60000);
 
   // static texts from the settings
-  $("labName").textContent = CFG.laboratuvar || "Merkez Laboratuvarı";
+  $("labName").textContent = CFG.laboratuvar || "Merkez Laboratuvarı ve Hücre Kültürü";
   $("kurumName").textContent = CFG.kurum || "";
-  $("eyebrow").textContent = "Burdur MAKÜ · " + (CFG.laboratuvar || "Merkez Laboratuvarı");
+  $("eyebrow").textContent = "Burdur MAKÜ · " + (CFG.laboratuvar || "Merkez Laboratuvarı ve Hücre Kültürü");
   $("hoursLine").title = "Rezervasyon saatleri";
   $("hoursLine").textContent = (CLOSED.length ? "AÇIK GÜNLER " : "HER GÜN ") + CFG.basla + "–" + CFG.bitis;
   (function () { var u = $("uniLogo"); u.addEventListener("load", function () { u.hidden = false; }); u.src = IMG_BASE + "maku-logo.png"; })();
