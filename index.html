@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<title>Merkez Laboratuvarı Rezervasyonu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Burdur Mehmet Akif Ersoy Üniversitesi Merkez Laboratuvarı cihaz rezervasyonu: mikroskop, santrifüj, biyogüvenlik kabini, hücre kültürü">
+<meta name="theme-color" content="#EEF3F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1B1E" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Merkez Lab">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* One column. Sticky header; home lists the devices with their live state; each device page is a rolling 7-day list,
+   each day with a 09–21 strip. Palette from a cell-culture bench: petrol teal glassware, phenol-red medium. */
+:root{
+  --bg:#EEF3F3; --surface:#FFFFFF; --bg-2:#F4F8F8; --track:#E1E9EA; --ink:#0F2A30; --muted:#566E73; --line:#D2DEDF;
+  --pri:#0E7C7B; --pri-ink:#FFFFFF; --pri-soft:#DCEFEE;
+  --acc:#C93A57; --acc-soft:#F8E1E6;
+  --free:#4BAA66; --past:#BFCBCD; --lock:#7F9093; --lock-2:#CBD5D7;
+  --ok:#1F7A4D; --danger:#B42318; --danger-soft:#FCE8E5;
+  --scrim:rgba(8,24,28,.5); --shadow:rgba(10,40,45,.18);
+  --f-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",Roboto,system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0B1B1E; --surface:#122629; --bg-2:#163034; --track:#1E3A3F; --ink:#E4F0F0; --muted:#94ADB1; --line:#24414A;
+    --pri:#4CC3BD; --pri-ink:#082224; --pri-soft:#173F40;
+    --acc:#F2839A; --acc-soft:#3B1E26;
+    --free:#3B8F55; --past:#2F4A4F; --lock:#6B8185; --lock-2:#2B4347;
+    --ok:#5AD39A; --danger:#FF8F80; --danger-soft:#3E1F22;
+    --scrim:rgba(0,0,0,.6); --shadow:rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--f-body);-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+
+.top{position:sticky;top:0;z-index:20;background:var(--bg)}
+.top-in{max-width:680px;margin:0 auto;padding-top:max(14px,env(safe-area-inset-top,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:6px}
+.eyebrow{margin:0;font-size:12px;color:var(--muted);letter-spacing:.02em}
+.title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:2px}
+h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.status{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--f-mono);color:var(--muted);background:none;border:0;padding:6px 0;white-space:nowrap}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.status.on::before{background:var(--ok)}
+.status.warn::before{background:var(--acc)}
+.status svg{width:13px;height:13px}
+.tabs{display:flex;gap:4px;margin-top:6px;margin-bottom:-6px}
+.tab{background:none;border:0;padding:10px 12px 9px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--pri)}
+.ribbon{height:4px;background:linear-gradient(90deg,var(--pri) 0 72%,var(--acc) 72% 100%);opacity:.85}
+
+.wrap{max-width:680px;margin:0 auto;padding-block:16px calc(48px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:14px}
+.notice{margin:0;padding:12px 14px;border-radius:12px;background:var(--pri-soft);font-size:14px}
+.notice a{color:var(--pri);font-weight:600;overflow-wrap:anywhere}
+.notice.warn{background:var(--acc-soft)}
+.view{display:grid;gap:12px;min-width:0}
+
+/* home */
+.hero{display:grid;gap:12px;padding:12px 16px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.hero-top{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted);padding-bottom:11px;border-bottom:1px solid var(--line)}
+.uni{flex:none;width:30px;height:30px;border-radius:50%;display:block}
+.hero-main{display:flex;align-items:center;gap:14px;min-width:0}
+.mark{flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;overflow:hidden}
+.mark svg,.mark img{width:76px;height:76px;display:block}
+.hero-text{display:grid;gap:2px;min-width:0}
+.hero-text b{font:800 23px/1.1 var(--f-display);text-wrap:balance}
+.hero-text span{font-size:13.5px;color:var(--muted)}
+.hero-text .hours{font:500 12px var(--f-mono);color:var(--pri);letter-spacing:.02em}
+.lead{margin:4px 0 0;font-size:15px;color:var(--muted)}
+.cards{display:grid;gap:12px}
+.seccard{display:grid;grid-template-columns:76px minmax(0,1fr) 20px;align-items:center;gap:14px;width:100%;padding:12px 14px 12px 12px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left}
+.seccard:hover{border-color:var(--pri)}
+.art{display:grid;place-items:center;width:76px;height:76px;border-radius:14px;background:var(--pri-soft);color:var(--pri);overflow:hidden}
+.art svg{width:50px;height:50px}
+.art img{width:100%;height:100%;object-fit:cover;display:block;background:#FFFFFF}
+.sc-text{display:grid;gap:3px;min-width:0}
+.sc-text b{font:800 19px/1.15 var(--f-display);overflow-wrap:break-word}
+.live{display:flex;align-items:baseline;gap:7px;font-size:13.5px;line-height:1.3}
+.live::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--muted);transform:translateY(1px)}
+.live.free::before{background:var(--free)}
+.live.busy::before{background:var(--acc)}
+.live.lock::before{background:var(--lock)}
+.sc-sub{font:500 12px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.seccard > svg{width:20px;height:20px;color:var(--muted)}
+.mine-box h2{margin:0;font:700 17px/1.2 var(--f-display)}
+.mine-box .bk{background:var(--pri-soft)}
+.mine-box .nm{font-weight:600}
+.ios-share{display:inline-block;width:18px;height:18px;vertical-align:-3px;color:var(--pri);margin:0 2px}
+.homefoot{display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:center;margin:6px 0 0}
+.homefoot button{background:none;border:0;padding:6px 2px;color:var(--pri);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+
+/* week */
+.weekbar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
+.iconbtn:hover{border-color:var(--pri)}
+.iconbtn:disabled{opacity:.35;cursor:default;border-color:var(--line)}
+.iconbtn svg{width:20px;height:20px}
+.weekinfo{text-align:center;min-width:0}
+.weekrel{font:500 11px var(--f-mono);letter-spacing:.08em;color:var(--pri)}
+.weeklabel{font:700 20px/1.2 var(--f-display);margin-top:2px}
+.weeksub{font-size:13px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.linkbtn{justify-self:center;background:none;border:0;color:var(--pri);font-weight:600;font-size:14px;padding:4px 8px;text-decoration:underline;text-underline-offset:3px}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.legend .l-free{background:var(--free)}
+.legend .l-busy{background:linear-gradient(90deg,#3A3F9F 0 50%,#E08A2E 50%)}
+.legend .l-lock{background:repeating-linear-gradient(135deg,var(--lock) 0 2px,var(--lock-2) 2px 5px)}
+
+.days{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.day{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;padding:14px 12px;border-top:1px solid var(--line)}
+.day:first-child{border-top:0}
+.date{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding-top:2px}
+.dnum{font:800 30px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.dname{font-size:13px;font-weight:600}
+.dmon{font:500 11px var(--f-mono);color:var(--muted);letter-spacing:.04em}
+.badge{margin-top:5px;font:500 10.5px var(--f-mono);letter-spacing:.06em;background:var(--pri);color:var(--pri-ink);padding:2px 6px;border-radius:5px}
+.badge.we{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.day.today .dnum{color:var(--pri)}
+.day.past > *{opacity:.55}
+.dev{display:grid;gap:8px;min-width:0}
+.dev-top{display:flex;align-items:center;gap:10px;min-width:0;min-height:34px}
+.dsum{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl-sp{flex:1}
+.tl{position:relative;width:100%;height:16px;border-radius:5px;background:var(--free);overflow:hidden}
+.tl.wait{background:var(--track)}
+.tl.closed{background:repeating-linear-gradient(135deg,var(--lock-2) 0 3px,var(--track) 3px 7px)}
+.seg{position:absolute;top:0;bottom:0}
+.seg.lockseg{background:repeating-linear-gradient(135deg,var(--lock) 0 2px,var(--lock-2) 2px 5px)}
+.tl .tick,.btl .tick{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.6)}
+.tl .past,.btl .past{position:absolute;top:0;bottom:0;left:0;background:var(--past);opacity:.9}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.add{flex:none;height:34px;padding:0 11px;border-radius:8px;border:1.5px dashed var(--pri);background:transparent;color:var(--pri);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:4px}
+.add:hover{background:var(--pri-soft)}
+.add svg{width:14px;height:14px}
+.bks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.bk{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:5px 6px 5px 8px;border-radius:8px;min-width:0}
+.bk.taken{background:var(--bg-2)}
+.bk.mine{background:var(--pri-soft)}
+.bk.lock{background:transparent;border:1px dashed var(--line);color:var(--muted)}
+.bk.lock svg{width:13px;height:13px;flex:none}
+.tm{font:500 12.5px var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nm{font-weight:600;font-size:14px;overflow-wrap:anywhere;min-width:0}
+.bk.lock .nm{font-weight:500}
+.lk{font:500 10.5px var(--f-mono);letter-spacing:.05em;padding:1px 6px;border-radius:5px;border:1px solid var(--lock);color:var(--muted);white-space:nowrap}
+.you{font:500 10px var(--f-mono);letter-spacing:.06em;background:var(--pri);color:var(--pri-ink);padding:2px 5px;border-radius:5px}
+.cancel{margin-left:auto;flex:none;background:var(--surface);border:1px solid var(--line);color:var(--danger);font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px;min-height:34px}
+.cancel:hover{border-color:var(--danger);background:var(--danger-soft)}
+.dot{flex:none;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1.5px var(--surface)}
+.muted{color:var(--muted);font-size:13.5px;margin:0}
+.foot{margin:0;font-size:13px;color:var(--muted);max-width:62ch}
+.foot button{background:none;border:0;padding:0;color:var(--pri);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* log */
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.stats{margin:0;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.log{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mhead{padding:10px 14px 6px;font:500 11px var(--f-mono);letter-spacing:.08em;color:var(--muted);border-top:1px solid var(--line);background:var(--bg-2)}
+.mhead:first-child{border-top:0}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:start;padding:11px 14px;border-top:1px solid var(--line)}
+.mhead + .row{border-top:0}
+.rdate{display:flex;flex-direction:column;line-height:1.15}
+.rdate b{font:800 20px var(--f-display);font-variant-numeric:tabular-nums}
+.rdate span{font-size:12px;color:var(--muted)}
+.rmain{min-width:0;display:grid;gap:3px}
+.rname{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;font-weight:600;overflow-wrap:anywhere}
+.rmeta{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rside{display:grid;justify-items:end;gap:6px}
+.pill{font:500 11px var(--f-mono);letter-spacing:.04em;padding:3px 7px;border-radius:6px;white-space:nowrap}
+.pill.aktif{background:var(--pri-soft);color:var(--pri)}
+.pill.gecmis{background:var(--bg-2);color:var(--muted)}
+.pill.iptal{background:var(--danger-soft);color:var(--danger)}
+.row.is-iptal .rn{text-decoration:line-through;text-decoration-color:var(--muted)}
+.empty{padding:28px 18px;text-align:center;color:var(--muted)}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.scrim{position:absolute;inset:0;background:var(--scrim)}
+.panel{position:relative;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:var(--surface);border-radius:20px 20px 0 0;box-shadow:0 -8px 30px var(--shadow);padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px));display:grid;gap:14px;animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.4}}
+@media (min-width:600px){.sheet{align-items:center}.panel{border-radius:20px}}
+.p-eyebrow{margin:0;font:500 11px var(--f-mono);letter-spacing:.08em;color:var(--pri)}
+.panel h2{margin:-8px 0 0;font:700 22px/1.2 var(--f-display)}
+.ptext{margin:0;font-size:15px}
+.plist{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:15px}
+.plist b{font-family:var(--f-mono);font-weight:500;font-variant-numeric:tabular-nums}
+.btl-wrap{display:grid;gap:4px}
+.btl{position:relative;height:34px;border-radius:8px;background:var(--free);overflow:hidden}
+.btl .sel{position:absolute;top:0;bottom:0;border-radius:6px;border:3px solid var(--ink);box-shadow:inset 0 0 0 1.5px var(--surface)}
+.axis{position:relative;height:15px;font:500 10.5px var(--f-mono);color:var(--muted)}
+.axis span{position:absolute;top:0;transform:translateX(-50%)}
+.axis span:first-child{transform:none}
+.axis span:last-child{transform:translateX(-100%)}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.presets .chip{font-size:13px;padding:6px 11px}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:grid;gap:6px;min-width:0}
+.field label,.field .lbl{font-size:13px;font-weight:600}
+.field input,.field select{font-size:17px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg-2);width:100%;min-width:0}
+.field select{font-family:var(--f-mono);font-variant-numeric:tabular-nums;appearance:auto}
+.field input:focus,.field select:focus{outline:none;border-color:var(--pri)}
+.hint{margin:0;font-size:12.5px;color:var(--muted)}
+.lockinfo{margin:0;font-size:13.5px;padding:9px 12px;border-radius:10px;background:var(--bg-2);color:var(--ink)}
+.err{margin:0;font-size:14px;color:var(--danger);background:var(--danger-soft);padding:9px 12px;border-radius:10px}
+.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.btn{border-radius:12px;padding:12px 18px;font-weight:600;border:1px solid transparent;min-height:46px}
+.btn.ghost{background:transparent;border-color:var(--line)}
+.btn.primary{background:var(--pri);color:var(--pri-ink)}
+.btn.danger{background:var(--danger);color:var(--surface)}
+.btn.ghost-danger{background:transparent;border-color:var(--line);color:var(--danger)}
+.btn[disabled]{opacity:.6;cursor:progress}
+.btn.sm{min-height:38px;padding:8px 12px;font-size:14px;border-radius:10px}
+.codebox{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--bg-2);border:1px dashed var(--lock)}
+.codebox .lbl{font-size:12px;color:var(--muted)}
+.codebox .code{font:500 24px var(--f-mono);letter-spacing:.08em;user-select:all;-webkit-user-select:all}
+.codein{font-family:var(--f-mono)!important;letter-spacing:.08em;text-transform:uppercase}
+.calrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.calrow > span{font-size:13px;font-weight:600;margin-right:2px}
+
+/* install */
+.install{display:flex;align-items:center;gap:10px;padding:10px 6px 10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.install .ib-text{flex:1;min-width:0;display:grid;gap:1px}
+.install .ib-text b{font-weight:600;font-size:14px}
+.install .ib-text span{font-size:12.5px;color:var(--muted)}
+.ib-x{flex:none;width:36px;height:36px;border:0;background:none;color:var(--muted);font-size:22px;line-height:1;border-radius:8px}
+.ib-x:hover{background:var(--bg-2)}
+.steps{margin:0;padding-left:22px;display:grid;gap:9px;font-size:15px}
+.steps li::marker{font-family:var(--f-mono);color:var(--pri)}
+.steps b{font-weight:600}
+.alt{margin:0;font-size:13px;color:var(--muted);padding:10px 12px;border-radius:10px;background:var(--bg-2)}
+
+/* sorumlu */
+.card{display:grid;gap:12px;padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.card-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.card h2{margin:0;font:700 20px/1.2 var(--f-display)}
+.card h3{margin:4px 0 0;font:600 14px var(--f-body)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:560px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{padding:10px 12px;border-radius:12px;background:var(--bg-2);display:grid;gap:2px}
+.tile b{font:800 24px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.tile span{font-size:12.5px;color:var(--muted)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{text-align:left;padding:8px 10px;border-top:1px solid var(--line);white-space:nowrap}
+.tbl thead th{border-top:0;background:var(--bg-2);font-weight:600;font-size:12.5px;color:var(--muted)}
+.tbl td.n,.tbl th.n{text-align:right}
+.tbl tr.sum td{font-weight:600}
+.tbl td.st-iptal{color:var(--danger)}
+.tbl td.wrap{white-space:normal;min-width:120px}
+.reclist{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.reclist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 12px;border-top:1px solid var(--line);font-size:13.5px}
+.reclist li:first-child{border-top:0}
+.reclist .rl-when{font:500 12.5px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.reclist .rl-who{font-weight:600;overflow-wrap:anywhere}
+.reclist .pill{grid-row:span 2;align-self:center}
+
+.toast{position:fixed;z-index:60;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;padding:0 16px;pointer-events:none}
+.toast span{background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:14px;font-weight:500;box-shadow:0 6px 20px var(--shadow);max-width:460px}
+@media (prefers-reduced-motion: reduce){.panel{animation:none}}
+
+/* printed report (Sorumlu → PDF / Yazdır) */
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#FFFFFF!important;color:#000000}
+  body > *:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+}
+.rp{font:10pt/1.35 var(--f-body);color:#000000}
+.rp .rp-k{font-size:9pt;color:#444444;margin:0}
+.rp h1{font:700 16pt/1.2 var(--f-display);margin:2pt 0 4pt}
+.rp .rp-meta{font-size:9pt;color:#333333;margin:0 0 10pt}
+.rp h2{font:600 11pt var(--f-body);margin:12pt 0 4pt}
+.rp table{width:100%;border-collapse:collapse;font-size:9pt}
+.rp th,.rp td{border:0.6pt solid #999999;padding:3pt 5pt;text-align:left;vertical-align:top}
+.rp thead th{background:#E9F2F2;font-weight:600}
+.rp td.n,.rp th.n{text-align:right}
+.rp tr.sum td{font-weight:600}
+.rp tr{page-break-inside:avoid}
+.rp .rp-sign{margin-top:22pt;display:flex;gap:40pt;font-size:9.5pt}
+.rp .rp-sign span{display:inline-block;min-width:150pt;border-bottom:0.6pt solid #000000;margin-left:6pt}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <p class="eyebrow" id="eyebrow">Burdur MAKÜ · Merkez Laboratuvarı</p>
+    <div class="title-row">
+      <div class="title-l" style="display:flex;align-items:center;gap:10px;min-width:0">
+        <button id="homeBtn" class="iconbtn" style="width:38px;height:38px;border-radius:11px" type="button" aria-label="Ana sayfaya dön" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h1 id="pageTitle">Cihaz Rezervasyonu</h1>
+      </div>
+      <button id="status" class="status" type="button" title="Şimdi yenile">Yükleniyor…</button>
+    </div>
+  </div>
+  <div class="ribbon" aria-hidden="true"></div>
+</header>
+
+<main class="wrap">
+  <section id="view-home" class="view">
+    <p id="setupNote" class="notice warn" hidden>Sistem kurulum aşamasında. Rezervasyonlar kısa süre içinde açılacak.</p>
+    <p id="movedNote" class="notice" hidden></p>
+    <div class="hero">
+      <div class="hero-top"><img id="uniLogo" class="uni" alt="" width="30" height="30" hidden><span id="kurumName">Burdur Mehmet Akif Ersoy Üniversitesi</span></div>
+      <div class="hero-main">
+        <div class="mark" id="heroMark" aria-hidden="true"></div>
+        <div class="hero-text">
+          <b id="labName">Merkez Laboratuvarı</b>
+          <span>Cihaz rezervasyonu</span>
+          <span class="hours" id="hoursLine">HER GÜN 09:00–21:00</span>
+        </div>
+      </div>
+    </div>
+    <p class="lead">Rezervasyon yapmak istediğiniz cihazı seçin.</p>
+    <nav id="homeCards" class="cards" aria-label="Cihazlar"></nav>
+    <div id="mineBox" class="card mine-box" hidden></div>
+    <div id="installBar" class="install" hidden>
+      <div class="ib-text"><b id="installTitle">Uygulamayı yükleyin</b><span id="installSub">Ana ekranınıza ekleyin, tek dokunuşla açılsın.</span></div>
+      <button id="installHow" class="btn primary sm" type="button">Yükle</button>
+      <button id="installClose" class="ib-x" type="button" aria-label="Bu bilgiyi gizle">×</button>
+    </div>
+    <p class="homefoot"><button id="codeCancelHome" type="button">İptal kodumla rezervasyon getir</button><button id="adminLink" type="button">Sorumlu girişi</button></p>
+  </section>
+
+  <section id="view-takvim" class="view" hidden>
+    <div class="weekbar">
+      <button id="prevW" class="iconbtn" type="button" aria-label="Önceki 7 gün"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="weekinfo">
+        <div id="weekRel" class="weekrel"></div>
+        <div id="weekLabel" class="weeklabel"></div>
+        <div id="weekSub" class="weeksub">Rezervasyonlar yükleniyor…</div>
+      </div>
+      <button id="nextW" class="iconbtn" type="button" aria-label="Sonraki 7 gün"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <button id="thisW" class="linkbtn" type="button" hidden>Bugüne dön</button>
+    <div id="legend" class="legend" aria-hidden="true"></div>
+    <div id="days" class="days"></div>
+    <p class="foot" id="calFoot"></p>
+  </section>
+
+  <section id="view-sorumlu" class="view" hidden></section>
+</main>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="scrim" id="scrim"></div>
+  <div id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle"></div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden><span id="toastText"></span></div>
+<div id="printArea"></div>
+
+<script>var AYAR = null; var API_URL = "https://script.google.com/macros/s/APPS_SCRIPT_ADRESI/exec";</script>
+<script>
+(function () {
+  "use strict";
+  // GAS: served by Apps Script (google.script.run). Otherwise: GitHub Pages, talking to the Apps Script web app at API_URL.
+  var GAS = !!(window.google && window.google.script && window.google.script.run);
+  var API = window.API_URL || "";
+  var SETUP = !GAS && (!API || API.indexOf("APPS_SCRIPT_ADRESI") >= 0);
+  var CFG_KEY = "merkezlab.ayar";
+  var FALLBACK = {
+    laboratuvar: "Merkez Laboratuvarı", kurum: "Burdur Mehmet Akif Ersoy Üniversitesi",
+    cihazlar: [
+      { id: "mikroskop", ad: "Mikroskop", etiket: "MİKROSKOP", kapatir: null },
+      { id: "santrifuj", ad: "Santrifüj", etiket: "SANTRİFÜJ", kapatir: null },
+      { id: "kabin", ad: "Biyogüvenlik kabini", etiket: "KABİN", kapatir: null },
+      { id: "hucre", ad: "Hücre kültürü", etiket: "HÜCRE KÜLTÜRÜ", kapatir: "hepsi" }
+    ],
+    basla: "09:00", bitis: "21:00", adim: 30, kapaliGunler: [], uygulamaAdresi: "https://makuvetpatoloji.github.io/merkez-lab/"
+  };
+  var CACHED = loadJSON(CFG_KEY, null);
+  var CFG = window.AYAR || (CACHED && Array.isArray(CACHED.cihazlar) && CACHED.cihazlar.length ? CACHED : FALLBACK);
+  function cfgSig(c) { return JSON.stringify([c.cihazlar, c.basla, c.bitis, c.adim, c.kapaliGunler, c.laboratuvar]); }
+  var DEVICES = CFG.cihazlar;
+  var DEV = {}; DEVICES.forEach(function (d) { DEV[d.id] = d; });
+  var CLOSED = Array.isArray(CFG.kapaliGunler) ? CFG.kapaliGunler : [];
+  var IMG_BASE = GAS ? (CFG.uygulamaAdresi || "") : "";
+  var TZ_OFF = 180; // Europe/Istanbul is UTC+3 all year
+
+  // device pictures: an image file once one is supplied, otherwise a drawn icon
+  var ART = {
+    mikroskop: { img: "cihaz-mikroskop.jpg", svg: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 4.5l8.5 17.5" stroke-width="6.5"/><path d="M11.2 3.2l4.6-2.2" stroke-width="3"/><path d="M22.4 22.6v4" stroke-width="3.4"/><path d="M33 41V26.5C33 19.5 28.4 15 21 15"/><path d="M12 30.5h21" stroke-width="3.2"/><circle cx="22.4" cy="35.5" r="2.3" fill="var(--acc)" stroke="none"/><rect x="9" y="40" width="30" height="4.5" rx="2.2" fill="currentColor" stroke="none"/></svg>' },
+    santrifuj: { img: "cihaz-santrifuj.jpg", svg: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="15.5"/><g stroke="none"><rect x="21.6" y="10.6" width="4.8" height="9" rx="2.4" fill="currentColor"/><rect x="21.6" y="10.6" width="4.8" height="9" rx="2.4" transform="rotate(60 24 24)" fill="var(--acc)"/><rect x="21.6" y="10.6" width="4.8" height="9" rx="2.4" transform="rotate(120 24 24)" fill="currentColor"/><rect x="21.6" y="10.6" width="4.8" height="9" rx="2.4" transform="rotate(180 24 24)" fill="var(--acc)"/><rect x="21.6" y="10.6" width="4.8" height="9" rx="2.4" transform="rotate(240 24 24)" fill="currentColor"/><rect x="21.6" y="10.6" width="4.8" height="9" rx="2.4" transform="rotate(300 24 24)" fill="var(--acc)"/></g><circle cx="24" cy="24" r="3" fill="currentColor" stroke="none"/><path d="M38.5 8.5a21 21 0 0 1 4.4 8.2M9.5 39.5a21 21 0 0 1-4.4-8.2" stroke-width="2.4"/></svg>' },
+    kabin: { img: "cihaz-kabin.jpg", svg: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="4.5" width="35" height="32" rx="3.5"/><path d="M6.5 11.5h35"/><path d="M11 8h6" stroke-width="2.2"/><rect x="11" y="15.5" width="26" height="15" rx="1.5" fill="var(--surface)"/><path d="M15 27.5l7-8.5M21 28.5l5.5-6.5" stroke-width="2" opacity=".55"/><path d="M24 17.5v6.5m-2.4-2.4L24 24l2.4-2.4" stroke-width="1.9" stroke="var(--acc)"/><path d="M11 36.5v6.5M37 36.5v6.5"/><path d="M8.5 43.5h5M34.5 43.5h5"/></svg>' },
+    hucre: { img: "cihaz-hucre.jpg", svg: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6.5h29l4 4v20a2.5 2.5 0 0 1-2.5 2.5H8.5A2.5 2.5 0 0 1 6 30.5V9a2.5 2.5 0 0 1 2.5-2.5z" fill="var(--surface)"/><g stroke="none"><circle cx="13" cy="13.5" r="3" fill="var(--acc)"/><circle cx="21" cy="13.5" r="3" fill="var(--acc)"/><circle cx="29" cy="13.5" r="3" fill="var(--acc)" opacity=".55"/><circle cx="37" cy="13.5" r="3" fill="currentColor" opacity=".25"/><circle cx="13" cy="21.5" r="3" fill="var(--acc)"/><circle cx="21" cy="21.5" r="3" fill="var(--acc)" opacity=".55"/><circle cx="29" cy="21.5" r="3" fill="currentColor" opacity=".25"/><circle cx="37" cy="21.5" r="3" fill="currentColor" opacity=".25"/></g><ellipse cx="30" cy="39" rx="13" ry="5" fill="var(--surface)"/><path d="M19 37.6c3.4 1.7 18.6 1.7 22 0" stroke-width="1.6" opacity=".6"/><circle cx="26" cy="38.6" r="1.1" fill="var(--acc)" stroke="none"/><circle cx="31.5" cy="39.4" r="1.1" fill="var(--acc)" stroke="none"/><circle cx="35" cy="38.2" r="1.1" fill="var(--acc)" stroke="none"/></svg>' }
+  };
+  var MARK = { img: "amblem.png", svg: '<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="var(--pri)"/><rect x="200" y="118" width="112" height="26" rx="13" fill="var(--pri-ink)"/><path d="M222 140H290V214L371 351Q382 374 356 374H156Q130 374 141 351L222 214Z" fill="var(--pri-ink)"/><path d="M202 300L240 336L310 262" fill="none" stroke="var(--pri)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>' };
+
+  var GUN = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+  var GUN_K = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+  var AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+  var AY_K = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+  var NAME_RE = /^\p{L}[\p{L}'’\-]*(?: \p{L}[\p{L}'’\-]*)+$/u;
+  var MINE_KEY = "merkezlab.kodlar.v1", NAME_KEY = "merkezlab.adSoyad", ADM_KEY = "merkezlab.oturum";
+  var PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  var REFRESH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>';
+  var LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function dk(s) { var p = String(s).split(":"); return Number(p[0]) * 60 + Number(p[1]); }
+  function hm(m) { return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }
+  var GB = dk(CFG.basla), GE = dk(CFG.bitis), ADIM = Number(CFG.adim) || 30;
+
+  function d2s(d) { return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()); }
+  function s2d(s) { var p = s.split("-").map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2])); }
+  function addD(s, n) { var d = s2d(s); d.setUTCDate(d.getUTCDate() + n); return d2s(d); }
+  function dow(s) { return s2d(s).getUTCDay(); }
+  function localToday() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function longDate(s) { var d = s2d(s); return GUN[d.getUTCDay()] + ", " + d.getUTCDate() + " " + AY[d.getUTCMonth()] + " " + d.getUTCFullYear(); }
+  function midDate(s) { var d = s2d(s); return GUN[d.getUTCDay()] + ", " + d.getUTCDate() + " " + AY[d.getUTCMonth()]; }
+  function trDate(s) { return s ? s.slice(8, 10) + "." + s.slice(5, 7) + "." + s.slice(0, 4) : ""; }
+  function upTR(s) { return String(s).replace(/i/g, "İ").replace(/ı/g, "I").toUpperCase(); }
+  function lowFirst(s) { s = String(s || ""); var c = s.charAt(0); c = c === "İ" ? "i" : c === "I" ? "ı" : c.toLowerCase(); return c + s.slice(1); }
+  function stamp(s) {
+    if (!s) return "";
+    var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(s);
+    return m ? (Number(m[3]) + " " + AY_K[Number(m[2]) - 1] + " " + m[4] + ":" + m[5]) : s;
+  }
+  function rangeLabel(a, b) {
+    var A = s2d(a), B = s2d(b);
+    if (A.getUTCFullYear() !== B.getUTCFullYear()) return A.getUTCDate() + " " + AY_K[A.getUTCMonth()] + " " + A.getUTCFullYear() + " – " + B.getUTCDate() + " " + AY_K[B.getUTCMonth()] + " " + B.getUTCFullYear();
+    if (A.getUTCMonth() !== B.getUTCMonth()) return A.getUTCDate() + " " + AY_K[A.getUTCMonth()] + " – " + B.getUTCDate() + " " + AY_K[B.getUTCMonth()] + " " + B.getUTCFullYear();
+    return A.getUTCDate() + "–" + B.getUTCDate() + " " + AY[A.getUTCMonth()] + " " + A.getUTCFullYear();
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function svgEl(html) { var s = el("span"); s.innerHTML = html; return s.firstChild; }
+  function titleCase(s) {
+    return s.split(" ").map(function (w) {
+      if (!w) return w;
+      var c = w.charAt(0);
+      c = c === "i" ? "İ" : c === "ı" ? "I" : c.toUpperCase();
+      return c + w.slice(1);
+    }).join(" ");
+  }
+  function fmtCode(c) { c = String(c || ""); return c.length === 8 ? c.slice(0, 4) + "-" + c.slice(4) : c; }
+  function cleanCode(c) { return upTR(String(c || "")).replace(/[^A-Z0-9]/g, ""); }
+  function devOf(id) { return DEV[id] || { id: id, ad: id, etiket: upTR(String(id)).slice(0, 8) }; }
+  function hoursText(min) { var h = Math.round(min / 6) / 10; return String(h).replace(".", ",") + " saat"; }
+  function num1(x) { return String(Math.round(x * 10) / 10).replace(".", ","); }
+  // Turkish case endings for a clock time, by how it is read aloud ("14:00'e", "16:00'ya", "13:00'te")
+  var BIRLER = ["sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"];
+  var ONLAR = ["", "on", "yirmi", "otuz", "kırk", "elli"];
+  function lastWord(t) {
+    var h = Number(t.slice(0, 2)), m = Number(t.slice(3, 5)), n = m || h;
+    if (!n) return "sıfır";
+    return n % 10 ? BIRLER[n % 10] : ONLAR[Math.floor(n / 10)];
+  }
+  function ek(t, kind) {
+    var w = lastWord(t), v = (w.match(/[aeıioöuü](?=[^aeıioöuü]*$)/) || ["e"])[0];
+    var back = "aıou".indexOf(v) >= 0, endsV = /[aeıioöuü]$/.test(w), hard = /[çfhkpsşt]$/.test(w);
+    if (kind === "e") return t + "'" + (endsV ? "y" : "") + (back ? "a" : "e");
+    return t + "'" + (hard ? "t" : "d") + (back ? "a" : "e");
+  }
+
+  function loadJSON(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } }
+  function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function loadName() { try { return localStorage.getItem(NAME_KEY) || ""; } catch (e) { return ""; } }
+  function saveName(v) { try { localStorage.setItem(NAME_KEY, v); } catch (e) {} }
+  function ssGet(k) { try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }
+  function ssSet(k, v) { try { if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch (e) {} }
+
+  var t0 = localToday();
+  var SESS = loadJSON(ADM_KEY, null) || {};
+  var S = {
+    today: t0, nowMin: 0, nowAt: Date.now(), serverTime: false, moved: false,
+    week: t0, items: [], loadedWeek: null, loading: true, err: false, lastSync: "",
+    view: "home", section: null,
+    mine: loadJSON(MINE_KEY, {}), sheet: null, busy: false,
+    adm: { token: SESS.a || "", email: SESS.e || "", step: "email", pend: "", info: "", url: "", data: null, from: "", to: "", dev: "tum", st: "tum", loading: false, err: "" }
+  };
+  if (!S.mine || typeof S.mine !== "object") S.mine = {};
+  (function () { var d = new Date(); S.nowMin = d.getHours() * 60 + d.getMinutes(); })();
+  function curMin() { return S.nowMin + Math.floor((Date.now() - S.nowAt) / 60000); }
+  function isMine(it) { return Object.prototype.hasOwnProperty.call(S.mine, it.id); }
+  function remember(list, code) { list.forEach(function (it) { S.mine[it.id] = code; }); saveJSON(MINE_KEY, S.mine); }
+  function forget(list) { list.forEach(function (it) { delete S.mine[it.id]; }); saveJSON(MINE_KEY, S.mine); }
+  function upsert(list) {
+    var ids = {}; list.forEach(function (x) { ids[x.id] = x; });
+    var seen = {};
+    S.items = S.items.map(function (x) { if (ids[x.id]) { seen[x.id] = 1; return ids[x.id]; } return x; });
+    list.forEach(function (x) { if (!seen[x.id]) S.items.push(x); });
+  }
+
+  // ---------- server ----------
+  function api(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    if (GAS) {
+      return new Promise(function (res, rej) {
+        var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej);
+        r[fn].apply(r, args);
+      });
+    }
+    if (SETUP) return Promise.reject(new Error("Sistem kurulum aşamasında."));
+    // text/plain body keeps this a simple request, so Apps Script needs no CORS preflight
+    return fetch(API, { method: "POST", body: JSON.stringify({ fn: fn, args: args }) })
+      .then(function (r) { if (!r.ok) throw new Error("Sunucuya ulaşılamadı."); return r.json(); })
+      .then(function (d) { if (!d || d.__hata) throw new Error((d && d.__hata) || "Sunucu yanıt vermedi."); return d.sonuc; });
+  }
+  function applyNow(n) {
+    if (!n || !n.tarih) return false;
+    var dayChanged = n.tarih !== S.today;
+    S.today = n.tarih; S.nowMin = dk(n.saat); S.nowAt = Date.now();
+    if (!S.serverTime || dayChanged) {
+      S.serverTime = true;
+      if (!S.moved && S.week !== S.today) { S.week = S.today; loadWeek(false); return true; }
+    }
+    return false;
+  }
+  var weekReq = 0;
+  function loadWeek(silent) {
+    var my = ++weekReq, wk = S.week;
+    if (!silent) { S.loading = true; render(); }
+    return api("hafta", wk).then(function (res) {
+      if (my !== weekReq) return;
+      if (applyNow(res && res.simdi)) return;
+      S.items = (res && res.kayitlar) || []; S.loadedWeek = wk; S.loading = false; S.err = false;
+      S.lastSync = res && res.simdi ? res.simdi.saat : "";
+      setStatus(); render();
+    }).catch(function () {
+      if (my !== weekReq) return;
+      S.loading = false; S.err = true; setStatus(); render();
+    });
+  }
+  function setStatus() {
+    var b = $("status");
+    b.className = "status" + (S.err ? " warn" : S.lastSync ? " on" : "");
+    b.innerHTML = "";
+    b.append(document.createTextNode(SETUP ? "Kurulum bekleniyor" : S.err ? "Bağlantı sorunu · tekrar dene" : S.lastSync ? "Güncellendi " + S.lastSync : "Yükleniyor…"));
+    if (!SETUP) b.append(svgEl(REFRESH));
+  }
+
+  // ---------- slots ----------
+  // Two devices cannot be used at the same time when they are the same device, or when one "closes" the other
+  // (Hücre kültürü: kapatir "hepsi" → while it is booked the whole lab is closed, and it needs every device free).
+  function covers(d, id) { var k = d && d.kapatir; return k === "hepsi" || (Array.isArray(k) && k.indexOf(id) >= 0); }
+  function clash(a, b) { return a === b || covers(DEV[a], b) || covers(DEV[b], a); }
+  function hasLinks(devId) { return DEVICES.some(function (d) { return d.id !== devId && clash(devId, d.id); }); }
+  function isClosed(ds) { return CLOSED.indexOf(dow(ds)) >= 0; }
+  function byStart(a, b) { return dk(a.start) - dk(b.start); }
+  function activeFor(ds, devId) { return S.items.filter(function (it) { return it.status === "aktif" && it.date === ds && it.device === devId; }).sort(byStart); }
+  function locksFor(ds, devId) { return S.items.filter(function (it) { return it.status === "aktif" && it.date === ds && it.device !== devId && clash(devId, it.device); }).sort(byStart); }
+  function busyFor(ds, devId) { return activeFor(ds, devId).concat(locksFor(ds, devId)).sort(byStart); }
+  function covering(it, t) { return dk(it.start) <= t && t < dk(it.end); }
+  function lowBound(ds) { return ds === S.today ? Math.max(GB, Math.floor(curMin() / ADIM) * ADIM) : GB; }
+  function freeWins(ds, devId) {
+    if (ds < S.today || isClosed(ds)) return [];
+    var list = busyFor(ds, devId), wins = [], cur = null;
+    for (var t = lowBound(ds); t < GE; t += ADIM) {
+      var ok = !list.some(function (b) { return covering(b, t); });
+      if (ok && cur === null) cur = t;
+      if (!ok && cur !== null) { wins.push([cur, t]); cur = null; }
+    }
+    if (cur !== null) wins.push([cur, GE]);
+    return wins;
+  }
+  function freeMinutes(wins) { return wins.reduce(function (a, w) { return a + w[1] - w[0]; }, 0); }
+
+  // per-person colours: stable for a name, and never shared by two people on the same bar
+  var PALETTE = ["#3A3F9F", "#C2416B", "#E08A2E", "#1F7FB4", "#7B4FC9", "#8C5A2B", "#B23AA0", "#4A5A73", "#D9542B", "#22406E", "#E06A8E", "#B8902A"];
+  function normName(n) { return String(n || "").toLocaleLowerCase("tr-TR").replace(/\s+/g, " ").trim(); }
+  function hashStr(t) { var h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h; }
+  function colorMap(list) {
+    var used = {}, map = {};
+    list.slice().sort(function (a, b) { return (a.created || "") < (b.created || "") ? -1 : (a.created || "") > (b.created || "") ? 1 : 0; }).forEach(function (it) {
+      var k = normName(it.name); if (map[k]) return;
+      var i = hashStr(k) % PALETTE.length, n = 0;
+      while (used[i] && n < PALETTE.length) { i = (i + 1) % PALETTE.length; n++; }
+      used[i] = 1; map[k] = PALETTE[i];
+    });
+    return map;
+  }
+  function colorOf(map, it) { return map[normName(it.name)] || PALETTE[0]; }
+  function pct(m) { return ((m - GB) / (GE - GB) * 100).toFixed(3) + "%"; }
+  function span(sg, s, e) { sg.style.left = pct(s); sg.style.width = "calc(" + pct(e) + " - " + pct(s) + " + 0.5px)"; }
+  // green = free; each person's booking in their own colour; hatched = closed by another device's booking; no text on it
+  function drawBar(box, ds, devId, opt) {
+    opt = opt || {};
+    box.replaceChildren(); box.classList.remove("wait"); box.classList.toggle("closed", isClosed(ds));
+    var list = activeFor(ds, devId), cmap = colorMap(list);
+    if (!isClosed(ds)) {
+      locksFor(ds, devId).forEach(function (b) {
+        var s = Math.max(GB, dk(b.start)), e = Math.min(GE, dk(b.end)); if (e <= s) return;
+        var sg = el("span", "seg lockseg"); span(sg, s, e); box.append(sg);
+      });
+      list.forEach(function (b) {
+        var s = Math.max(GB, dk(b.start)), e = Math.min(GE, dk(b.end)); if (e <= s) return;
+        var sg = el("span", "seg"); span(sg, s, e); sg.style.background = colorOf(cmap, b); box.append(sg);
+      });
+    }
+    if (ds === S.today) { var lo = Math.min(lowBound(ds), GE); if (lo > GB) { var ps = el("span", "past"); ps.style.width = pct(lo); box.append(ps); } }
+    for (var hh = Math.ceil(GB / 60) * 60; hh < GE; hh += 60) if (hh > GB) { var tk = el("span", "tick"); tk.style.left = pct(hh); box.append(tk); }
+    if (opt.now && ds === S.today) { var c = curMin(); if (c > GB && c < GE) { var nw = el("span", "now"); nw.style.left = pct(c); box.append(nw); } }
+    if (opt.sel && opt.sel[0] != null && opt.sel[1] > opt.sel[0]) { var se = el("span", "sel"); se.style.left = pct(opt.sel[0]); se.style.width = "calc(" + pct(opt.sel[1]) + " - " + pct(opt.sel[0]) + ")"; box.append(se); }
+    return cmap;
+  }
+  function timeText(it) { return it.start + "–" + it.end; }
+
+  // ---------- calendar (rolling 7 days from S.week) ----------
+  function legendFor(devId) {
+    var box = $("legend"); box.replaceChildren();
+    var items = [["l-free", "Boş"], ["l-busy", "Dolu (her kişi bir renk)"]];
+    if (hasLinks(devId)) items.push(["l-lock", covers(DEV[devId], "*") || DEV[devId].kapatir ? "Başka cihaz kullanımda" : "Hücre kültürü nedeniyle kapalı"]);
+    items.forEach(function (x) { var s = el("span"); s.append(el("i", x[0]), document.createTextNode(x[1])); box.append(s); });
+  }
+  function lockName(devId) {
+    // the device(s) that close this one, for the legend and notes
+    var c = DEVICES.filter(function (d) { return d.id !== devId && covers(d, devId); });
+    return c.length ? c.map(function (d) { return lowFirst(d.ad); }).join(", ") : "";
+  }
+  function renderWeek() {
+    var dev = DEV[S.section]; if (!dev) return;
+    var days = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return addD(S.week, i); });
+    var diff = Math.round((s2d(S.week) - s2d(S.today)) / 864e5);
+    var rel = diff === 0 ? "Bugünden itibaren" : diff > 0 && diff % 7 === 0 ? (diff === 7 ? "Sonraki 7 gün" : (diff / 7) + " hafta sonra") : diff < 0 && diff % 7 === 0 ? (diff === -7 ? "Önceki 7 gün" : (-diff / 7) + " hafta önce") : "";
+    $("weekRel").textContent = upTR(rel);
+    $("weekLabel").textContent = rangeLabel(days[0], days[6]);
+    var ready = S.loadedWeek === S.week;
+    var n = ready ? S.items.filter(function (it) { return it.status === "aktif" && it.date >= days[0] && it.date <= days[6] && it.device === dev.id; }).length : 0;
+    $("weekSub").textContent = SETUP ? "Kurulum tamamlanınca rezervasyonlar burada görünecek" : ready ? (n ? n + " rezervasyon" : "Bu günlerde henüz rezervasyon yok") : (S.err ? "Rezervasyonlar yüklenemedi" : "Rezervasyonlar yükleniyor…");
+    $("thisW").hidden = S.week === S.today;
+    $("prevW").disabled = S.week <= S.today;
+    legendFor(dev.id);
+    var frag = document.createDocumentFragment();
+    days.forEach(function (ds) { frag.append(dayRow(ds, dev, ready)); });
+    $("days").replaceChildren(frag);
+  }
+  function dayRow(ds, dev, ready) {
+    var past = ds < S.today, isToday = ds === S.today, d = s2d(ds);
+    var row = el("article", "day" + (past ? " past" : "") + (isToday ? " today" : ""));
+    row.setAttribute("aria-label", longDate(ds));
+    var dc = el("div", "date");
+    dc.append(el("span", "dnum", String(d.getUTCDate())), el("span", "dname", GUN[d.getUTCDay()]), el("span", "dmon", upTR(AY_K[d.getUTCMonth()])));
+    if (isToday) dc.append(el("span", "badge", "BUGÜN"));
+    else if (d.getUTCDay() === 0 || d.getUTCDay() === 6) dc.append(el("span", "badge we", "H.SONU"));
+    row.append(dc, devBlock(ds, dev, past, isToday, ready));
+    return row;
+  }
+  function bookingLine(it, color) {
+    var mine = isMine(it);
+    var li = el("li", "bk " + (mine ? "mine" : "taken"));
+    if (color) { var dot = el("span", "dot"); dot.style.background = color; dot.setAttribute("aria-hidden", "true"); li.append(dot); }
+    li.append(el("span", "tm", timeText(it)), el("span", "nm", it.name));
+    if (mine) {
+      li.append(el("span", "you", "SİZ"));
+      if (canCancel(it)) {
+        var cb = el("button", "cancel", "İptal et"); cb.type = "button";
+        cb.setAttribute("aria-label", timeText(it) + " rezervasyonunu iptal et");
+        cb.addEventListener("click", function () { openCancel(it); });
+        li.append(cb);
+      }
+    }
+    return li;
+  }
+  function lockLine(it, devId) {
+    var o = devOf(it.device);
+    var li = el("li", "bk lock");
+    li.append(svgEl(LOCK), el("span", "tm", timeText(it)), el("span", "lk", o.etiket), el("span", "nm", it.name));
+    li.title = covers(o, devId) ? o.ad + " rezervasyonu nedeniyle bu saatlerde " + lowFirst(DEV[devId] ? DEV[devId].ad : devId) + " kullanılamaz" : o.ad + " bu saatlerde kullanımda";
+    return li;
+  }
+  function devBlock(ds, dev, past, isToday, ready) {
+    var box = el("div", "dev");
+    var top = el("div", "dev-top"), sum = el("span", "dsum");
+    var tl = el("div", "tl wait"); tl.setAttribute("aria-hidden", "true");
+    top.append(sum, el("span", "tl-sp"));
+    box.append(top, tl);
+    if (!ready) { sum.textContent = SETUP ? "—" : S.err ? "Yüklenemedi" : "Yükleniyor…"; return box; }
+    var list = activeFor(ds, dev.id), locks = locksFor(ds, dev.id);
+    var cmap = drawBar(tl, ds, dev.id, { now: true });
+    var wins = freeWins(ds, dev.id), free = freeMinutes(wins);
+    if (isClosed(ds)) sum.textContent = "Laboratuvar kapalı";
+    else if (past) sum.textContent = list.length ? list.length + " rezervasyon" : "Kayıt yok";
+    else if (!wins.length) sum.textContent = isToday && !list.length && !locks.length ? "Bugün için saat kalmadı" : "Boş saat yok";
+    else if (!list.length && !locks.length && free === GE - GB) sum.textContent = "Tamamen boş";
+    else sum.textContent = hoursText(free) + " boş";
+    if (!past && wins.length) {
+      var add = el("button", "add"); add.type = "button";
+      add.innerHTML = PLUS; add.append(document.createTextNode("Saat seç"));
+      add.setAttribute("aria-label", dev.ad + ", " + longDate(ds) + " için saat seç");
+      add.addEventListener("click", function () { openBook(ds, dev.id); });
+      top.append(add);
+    }
+    if (list.length || locks.length) {
+      var ul = el("ul", "bks");
+      list.concat(locks).sort(byStart).forEach(function (it) { ul.append(it.device === dev.id ? bookingLine(it, colorOf(cmap, it)) : lockLine(it, dev.id)); });
+      box.append(ul);
+    }
+    return box;
+  }
+
+  // ---------- home: each device with its state right now ----------
+  function liveState(devId) {
+    var ds = S.today, now = curMin(), dev = DEV[devId];
+    if (isClosed(ds)) return ["off", "Bugün laboratuvar kapalı"];
+    if (now < GB) return ["off", "Laboratuvar " + ek(CFG.basla, "de") + " açılır"];
+    if (now >= GE) return ["off", "Bugün için kapandı · yarın " + ek(CFG.basla, "de") + " açılır"];
+    var own = activeFor(ds, devId).filter(function (it) { return covering(it, now); })[0];
+    if (own) return ["busy", "Kullanımda · " + own.name + " · " + ek(own.end, "e") + " kadar"];
+    var lk = locksFor(ds, devId).filter(function (it) { return covering(it, now); })[0];
+    if (lk) {
+      var o = devOf(lk.device);
+      return ["lock", (covers(o, devId) ? o.ad + " nedeniyle kapalı" : "Şu an alınamaz · " + lowFirst(o.ad) + " kullanımda") + " · " + ek(lk.end, "e") + " kadar"];
+    }
+    var next = busyFor(ds, devId).filter(function (it) { return dk(it.start) > now; })[0];
+    return ["free", next ? "Şu an boş · " + ek(next.start, "e") + " kadar" : "Şu an boş · gün sonuna kadar"];
+  }
+  function artEl(id, cls) {
+    var a = ART[id], box = el("span", cls || "art");
+    if (a && a.img) {
+      var img = el("img"); img.alt = ""; img.decoding = "async"; img.width = 76; img.height = 76;
+      img.addEventListener("error", function () { box.innerHTML = a.svg; });
+      img.src = IMG_BASE + a.img; box.append(img);
+    }
+    else if (a) box.innerHTML = a.svg;
+    else box.innerHTML = ART.mikroskop.svg;
+    return box;
+  }
+  function renderHome() {
+    var box = $("homeCards"), ready = S.loadedWeek === S.today && !S.err;
+    box.replaceChildren();
+    DEVICES.forEach(function (dev) {
+      var card = el("button", "seccard"); card.type = "button";
+      var tx = el("span", "sc-text");
+      tx.append(el("b", null, dev.ad));
+      if (ready) {
+        var ls = liveState(dev.id);
+        tx.append(el("span", "live " + ls[0], ls[1]));
+        var n = activeFor(S.today, dev.id).length;
+        tx.append(el("span", "sc-sub", n ? "Bugün " + n + " rezervasyon" : "Bugün rezervasyon yok"));
+      } else if (!SETUP) {
+        tx.append(el("span", "sc-sub", S.err ? "Durum alınamadı" : "Durum yükleniyor…"));
+      }
+      card.append(artEl(dev.id), tx, svgEl(CHEV));
+      card.setAttribute("aria-label", dev.ad + " rezervasyonları");
+      card.addEventListener("click", function () { openSection(dev.id); });
+      box.append(card);
+    });
+  }
+  function dayWord(ds) {
+    if (ds === S.today) return "Bugün";
+    if (ds === addD(S.today, 1)) return "Yarın";
+    var d = s2d(ds); return GUN_K[d.getUTCDay()] + " " + d.getUTCDate() + " " + AY_K[d.getUTCMonth()];
+  }
+  // bookings made on this phone in the coming 7 days, with their cancel buttons
+  function renderMine() {
+    var box = $("mineBox"), now = curMin();
+    var list = S.loadedWeek === S.today ? S.items.filter(function (it) {
+      return isMine(it) && it.status === "aktif" && (it.date > S.today || (it.date === S.today && dk(it.end) > now));
+    }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : byStart(a, b); }) : [];
+    box.replaceChildren(); box.hidden = !list.length;
+    if (!list.length) return;
+    box.append(el("h2", null, "Rezervasyonlarınız"));
+    var ul = el("ul", "bks");
+    list.forEach(function (it) {
+      var li = el("li", "bk");
+      li.append(el("span", "tm", dayWord(it.date) + " · " + timeText(it)), el("span", "nm", devOf(it.device).ad));
+      if (canCancel(it)) {
+        var cb = el("button", "cancel", "İptal et"); cb.type = "button";
+        cb.setAttribute("aria-label", devOf(it.device).ad + " " + dayWord(it.date) + " " + timeText(it) + " rezervasyonunu iptal et");
+        cb.addEventListener("click", function () { openCancel(it); });
+        li.append(cb);
+      }
+      ul.append(li);
+    });
+    box.append(ul, el("p", "hint", "Bu telefonda yapılan, önümüzdeki 7 gündeki rezervasyonlarınız."));
+  }
+  function render() {
+    if (S.view === "home") { renderHome(); renderMine(); }
+    else if (S.view === "takvim") renderWeek();
+    else if (S.view === "sorumlu") renderAdmin();
+  }
+
+  // ---------- sheet ----------
+  var lastFocus = null;
+  function openSheet(build) {
+    lastFocus = document.activeElement;
+    $("panel").replaceChildren(); build($("panel"));
+    $("sheet").hidden = false;
+  }
+  function swapSheet(build) { $("panel").replaceChildren(); build($("panel")); $("panel").scrollTop = 0; }
+  function closeSheet() {
+    if (S.busy) return;
+    $("sheet").hidden = true; S.sheet = null; $("panel").replaceChildren();
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+  }
+  function head(p, eyebrow, title) {
+    p.append(el("p", "p-eyebrow", upTR(eyebrow)));
+    var h = el("h2", null, title); h.id = "pTitle"; p.append(h);
+  }
+  function errBox() { var e = el("p", "err"); e.setAttribute("role", "alert"); e.hidden = true; return e; }
+  function showErr(e, msg) { e.textContent = msg || ""; e.hidden = !msg; if (msg) { try { e.scrollIntoView({ block: "nearest" }); } catch (x) {} } }
+  function btn(cls, text) { var b = el("button", "btn " + cls, text); b.type = "button"; return b; }
+  var toastT = 0;
+  function toast(m) { $("toastText").textContent = m; $("toast").hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { $("toast").hidden = true; }, 3400); }
+  function errText(e) { var m = e && e.message ? String(e.message) : ""; return m && m.length < 160 && !/Exception|ScriptError|TypeError/.test(m) ? m : "Bağlantı sorunu nedeniyle işlem tamamlanamadı. Tekrar deneyin."; }
+
+  // booking
+  function openBook(ds, devId) {
+    var wins = freeWins(ds, devId);
+    if (!wins.length) { toast("Bu gün için boş saat kalmadı."); return; }
+    var st = wins[0][0];
+    S.sheet = { kind: "book", ds: ds, dev: devId, start: st, end: Math.min(st + 120, wins[0][1]) };
+    openSheet(buildBook);
+  }
+  var B = {};
+  function axisEl() {
+    var axis = el("div", "axis"); axis.setAttribute("aria-hidden", "true");
+    var stepH = (GE - GB) / 60 > 8 ? 120 : 60;
+    for (var m = GB; m <= GE; m += stepH) { var s = el("span", null, hm(m).slice(0, 2)); s.style.left = pct(m); axis.append(s); }
+    if ((GE - GB) % stepH) { var s2 = el("span", null, hm(GE).slice(0, 2)); s2.style.left = "100%"; axis.append(s2); }
+    return axis;
+  }
+  function fieldSel(labelText, id) {
+    var f = el("div", "field"), l = el("label", null, labelText); l.htmlFor = id;
+    var s = el("select"); s.id = id; f.append(l, s); return { f: f, s: s };
+  }
+  function buildBook(p) {
+    var sh = S.sheet, dev = DEV[sh.dev];
+    B = {};
+    head(p, dev.ad, longDate(sh.ds));
+    var wrap = el("div", "btl-wrap");
+    B.tl = el("div", "btl"); B.tl.setAttribute("aria-hidden", "true");
+    wrap.append(B.tl, axisEl());
+    p.append(wrap);
+    if (hasLinks(dev.id)) {
+      p.append(el("p", "lockinfo", dev.kapatir
+        ? "Hücre kültürü süresince laboratuvardaki diğer cihazlar başka kimseye verilmez. Bu yüzden yalnızca hiçbir cihazın rezerve olmadığı saatler seçilebilir."
+        : "Taralı saatlerde " + lockName(dev.id) + " rezervasyonu olduğu için " + lowFirst(dev.ad) + " kullanılamaz."));
+    }
+    B.presets = el("div", "presets"); p.append(B.presets);
+    var times = el("div", "times");
+    var s1 = fieldSel("Başlangıç", "selStart"), s2 = fieldSel("Bitiş", "selEnd");
+    B.start = s1.s; B.end = s2.s;
+    times.append(s1.f, s2.f); p.append(times);
+    B.start.addEventListener("change", function () {
+      var v = Number(B.start.value), w = winOf(v, freeWins(sh.ds, sh.dev)), e = sh.end;
+      sh.start = v;
+      if (!w || e <= v || e > w[1]) sh.end = w ? Math.min(v + 120, w[1]) : v + ADIM;
+      syncBook();
+    });
+    B.end.addEventListener("change", function () { sh.end = Number(B.end.value); syncBook(); });
+
+    var fn = el("div", "field"), ln = el("label", null, "Ad Soyad"); ln.htmlFor = "nameInput";
+    B.name = el("input"); B.name.id = "nameInput"; B.name.type = "text"; B.name.autocomplete = "name";
+    B.name.setAttribute("autocapitalize", "words"); B.name.spellcheck = false; B.name.maxLength = 60;
+    B.name.placeholder = "Örn. Ayşe Yılmaz"; B.name.value = loadName(); B.name.setAttribute("enterkeyhint", "done");
+    fn.append(ln, B.name, el("p", "hint", "Yalnızca adınızı ve soyadınızı yazın. Rezervasyon herkese görünür ve laboratuvar kayıtlarına işlenir."));
+    p.append(fn);
+    B.err = errBox(); p.append(B.err);
+    var act = el("div", "actions");
+    var cancelB = btn("ghost", "Vazgeç"); cancelB.addEventListener("click", closeSheet);
+    B.ok = btn("primary", "Rezerve et"); B.ok.addEventListener("click", submitBook);
+    B.name.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submitBook(); } });
+    act.append(cancelB, B.ok); p.append(act);
+    syncBook();
+  }
+  function winOf(m, wins) { for (var i = 0; i < wins.length; i++) if (m >= wins[i][0] && m < wins[i][1]) return wins[i]; return null; }
+  function fillSel(sel, from, to, val) {
+    sel.replaceChildren();
+    for (var m = from; m <= to; m += ADIM) { var o = el("option", null, hm(m)); o.value = String(m); sel.append(o); }
+    sel.value = String(val);
+  }
+  function syncBook() {
+    var sh = S.sheet; if (!sh || sh.kind !== "book") return;
+    var wins = freeWins(sh.ds, sh.dev);
+    B.ok.disabled = !wins.length;
+    if (!wins.length) showErr(B.err, "Bu gün için boş saat kalmadı.");
+    var w = winOf(sh.start, wins);
+    if (!w && wins.length) { w = wins[0]; sh.start = w[0]; }
+    if (w && (sh.end <= sh.start || sh.end > w[1])) sh.end = Math.min(sh.start + 120, w[1]);
+    drawBar(B.tl, sh.ds, sh.dev, { sel: [w ? sh.start : null, sh.end] });
+    B.start.replaceChildren();
+    wins.forEach(function (wn) { for (var m = wn[0]; m + ADIM <= wn[1]; m += ADIM) { var o = el("option", null, hm(m)); o.value = String(m); B.start.append(o); } });
+    B.start.value = String(sh.start);
+    B.end.replaceChildren(); if (w) fillSel(B.end, sh.start + ADIM, w[1], sh.end);
+    B.presets.replaceChildren();
+    [["Sabah", GB, Math.min(13 * 60, GE)], ["Öğleden sonra", Math.max(13 * 60, GB), Math.min(17 * 60, GE)], ["Akşam", Math.max(17 * 60, GB), GE], ["Tüm gün", GB, GE]].forEach(function (x) {
+      if (x[2] - x[1] < ADIM) return;
+      var lo = lowBound(sh.ds), s = Math.max(x[1], lo);
+      if (x[2] - s < ADIM) return;
+      if (!wins.some(function (wn) { return s >= wn[0] && x[2] <= wn[1]; })) return;
+      var c = el("button", "chip", x[0] + " · " + hm(s) + "–" + hm(x[2])); c.type = "button";
+      c.setAttribute("aria-pressed", String(sh.start === s && sh.end === x[2]));
+      c.addEventListener("click", function () { sh.start = s; sh.end = x[2]; syncBook(); });
+      B.presets.append(c);
+    });
+    B.presets.hidden = !B.presets.childNodes.length;
+  }
+  function submitBook() {
+    if (S.busy || !S.sheet || S.sheet.kind !== "book") return;
+    var sh = S.sheet;
+    var raw = B.name.value.replace(/\s+/g, " ").trim();
+    if (!raw) return showErr(B.err, "Adınızı ve soyadınızı yazın.");
+    if (raw.length > 60) return showErr(B.err, "Ad soyad en fazla 60 karakter olabilir.");
+    if (!/^[\p{L}'’\- ]+$/u.test(raw)) return showErr(B.err, "Yalnızca harf kullanın; rakam ve simge kabul edilmiyor.");
+    if (!NAME_RE.test(raw)) return showErr(B.err, "Adınızla birlikte soyadınızı da yazın.");
+    if (!(sh.end > sh.start)) return showErr(B.err, "Bitiş saati başlangıçtan sonra olmalı.");
+    var name = titleCase(raw);
+    var payload = { date: sh.ds, device: sh.dev, start: hm(sh.start), end: hm(sh.end), name: name };
+    S.busy = true; B.ok.disabled = true; B.ok.textContent = "Kaydediliyor…"; showErr(B.err, "");
+    api("rezerveEt", payload).then(function (res) {
+      S.busy = false; B.ok.disabled = false; B.ok.textContent = "Rezerve et";
+      if (!res || !res.ok) {
+        showErr(B.err, (res && res.mesaj) || "Rezervasyon yapılamadı.");
+        if (res && res.cakisma) loadWeek(true).then(syncBook);
+        return;
+      }
+      saveName(name);
+      remember([res.kayit], res.kod);
+      upsert([res.kayit]);
+      render();
+      S.sheet = { kind: "done" };
+      swapSheet(function (pp) { buildDone(pp, res.kayit, res.kod); });
+      loadWeek(true);
+    }).catch(function (e) {
+      S.busy = false; B.ok.disabled = false; B.ok.textContent = "Rezerve et";
+      showErr(B.err, errText(e));
+    });
+  }
+  function buildDone(p, it, code) {
+    var dev = devOf(it.device);
+    head(p, dev.ad, "Rezervasyonunuz alındı");
+    var ul = el("ul", "plist"), li = el("li");
+    li.append(document.createTextNode(midDate(it.date) + " · "), el("b", null, timeText(it)));
+    ul.append(li); p.append(ul);
+    p.append(el("p", "ptext", it.name));
+    var cb = el("div", "codebox"), left = el("div");
+    left.append(el("div", "lbl", "İptal kodu"), el("div", "code", fmtCode(code)));
+    var copy = btn("ghost", "Kopyala");
+    copy.addEventListener("click", function () {
+      var done = function () { copy.textContent = "Kopyalandı"; };
+      try { navigator.clipboard.writeText(fmtCode(code)).then(done, function () { selectCode(left); }); } catch (e) { selectCode(left); }
+    });
+    cb.append(left, copy); p.append(cb);
+    p.append(el("p", "hint", "Bu telefon kodu hatırlar; iptal için takvimdeki İptal et düğmesi yeterli. Kodu not alın: telefon değişirse ya da tarayıcı verileri silinirse rezervasyonunuzu bu kodla geri getirirsiniz. Saati gelen rezervasyon iptal edilemez."));
+    var cal = el("div", "calrow"), g = btn("ghost sm", "Google Takvim"), ics = btn("ghost sm", "Telefon takvimi (.ics)");
+    cal.append(el("span", null, "Takvime ekle:"), g, ics); p.append(cal);
+    g.addEventListener("click", function () { window.open(googleCalUrl(it, code), "_blank", "noopener"); });
+    ics.addEventListener("click", function () { download(icsText(it, code), "rezervasyon-" + it.date + "-" + it.start.replace(":", "") + ".ics", "text/calendar;charset=utf-8"); });
+    var act = el("div", "actions"), ok = btn("primary", "Tamam");
+    ok.addEventListener("click", closeSheet); act.append(ok); p.append(act);
+    setTimeout(function () { try { ok.focus(); } catch (e) {} }, 60);
+  }
+  function selectCode(box) { try { var r = document.createRange(); r.selectNodeContents(box.querySelector(".code")); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {} }
+
+  // add to calendar (Turkey keeps UTC+3 all year, so times are written in UTC)
+  function utcStamp(ds, min) {
+    var p = ds.split("-").map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2], 0, min) - TZ_OFF * 60000);
+    return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + "T" + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + "00Z";
+  }
+  function appUrl() { return CFG.uygulamaAdresi || location.href.split("#")[0]; }
+  function calTitle(it) { return devOf(it.device).ad + " rezervasyonu"; }
+  function calPlace() { return (CFG.kurum || "") + " " + (CFG.laboratuvar || ""); }
+  function calNote(it, code) { return it.name + " adına. İptal kodu: " + fmtCode(code) + ". İptal etmek için: " + appUrl(); }
+  function googleCalUrl(it, code) {
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(calTitle(it)) +
+      "&dates=" + utcStamp(it.date, dk(it.start)) + "/" + utcStamp(it.date, dk(it.end)) +
+      "&details=" + encodeURIComponent(calNote(it, code)) + "&location=" + encodeURIComponent(calPlace());
+  }
+  function icsEsc(s) { return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+  function icsText(it, code) {
+    var now = new Date(), st = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + "T" + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + pad(now.getUTCSeconds()) + "Z";
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//MAKU Merkez Laboratuvari//Rezervasyon//TR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+      "BEGIN:VEVENT", "UID:" + it.id + "@merkez-lab", "DTSTAMP:" + st,
+      "DTSTART:" + utcStamp(it.date, dk(it.start)), "DTEND:" + utcStamp(it.date, dk(it.end)),
+      "SUMMARY:" + icsEsc(calTitle(it)), "LOCATION:" + icsEsc(calPlace()), "DESCRIPTION:" + icsEsc(calNote(it, code)),
+      "BEGIN:VALARM", "TRIGGER:-PT30M", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(calTitle(it)), "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
+  }
+  function download(data, name, type) {
+    var blob = data instanceof Blob ? data : new Blob([data], { type: type });
+    var url = URL.createObjectURL(blob), a = el("a");
+    a.href = url; a.download = name; a.rel = "noopener"; document.body.append(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+  }
+
+  // cancel: only before the booking's start time
+  function hasStarted(x) {
+    if (!x || !x.date) return false;
+    if (x.date !== S.today) return x.date < S.today;
+    var m = dk(x.start || "");
+    return isNaN(m) ? false : m <= curMin();
+  }
+  function canCancel(it) { return !!it && isMine(it) && it.status === "aktif" && !hasStarted(it); }
+  var STARTED_MSG = "Bu rezervasyonun saati geldiği ya da geçtiği için artık iptal edilemez.";
+  function openCancel(it) {
+    if (!canCancel(it)) { toast(STARTED_MSG); render(); return; }
+    S.sheet = { kind: "cancel", it: it }; openSheet(function (p) { buildCancel(p, it, S.mine[it.id]); });
+  }
+  function buildCancel(p, it, code) {
+    var dev = devOf(it.device);
+    head(p, dev.ad, longDate(it.date));
+    p.append(el("p", "ptext", timeText(it) + " arası " + it.name + " adına yapılan rezervasyon iptal edilecek ve bu saatler başkalarına açılacak. Kayıt silinmez; laboratuvar kayıtlarında “İptal edildi” olarak kalır."));
+    var er = errBox(); p.append(er);
+    var act = el("div", "actions"), back = btn("ghost", "Vazgeç"), ok = btn("danger", "Rezervasyonu iptal et");
+    back.addEventListener("click", closeSheet);
+    ok.addEventListener("click", function () {
+      if (S.busy) return;
+      if (!canCancel(it)) { showErr(er, STARTED_MSG); ok.disabled = true; return; }
+      S.busy = true; ok.disabled = true; ok.textContent = "İptal ediliyor…"; showErr(er, "");
+      api("iptalEt", it.id, code).then(function (res) {
+        S.busy = false; ok.disabled = false; ok.textContent = "Rezervasyonu iptal et";
+        if (!res || !res.ok) { showErr(er, (res && res.mesaj) || "İptal edilemedi."); return; }
+        if (res.kayit.status === "iptal") forget([res.kayit]);
+        upsert([res.kayit]);
+        closeSheet(); render();
+        toast("Rezervasyon iptal edildi.");
+        loadWeek(true);
+      }).catch(function (e) { S.busy = false; ok.disabled = false; ok.textContent = "Rezervasyonu iptal et"; showErr(er, errText(e)); });
+    });
+    act.append(back, ok); p.append(act);
+    setTimeout(function () { try { ok.focus(); } catch (e) {} }, 60);
+  }
+
+  // restore by code (new phone or cleared browser data)
+  function buildLinked(p, list, code) {
+    var it = list[0];
+    head(p, list.length > 1 ? list.length + " rezervasyon" : devOf(it.device).ad, "Rezervasyon bu telefona bağlandı");
+    var ul = el("ul", "plist");
+    list.forEach(function (x) { var li = el("li"); li.append(document.createTextNode(devOf(x.device).ad + " · " + midDate(x.date) + " · "), el("b", null, timeText(x))); ul.append(li); });
+    p.append(ul, el("p", "ptext", it.name));
+    p.append(el("p", "hint", "Takvimde artık “SİZ” olarak görünüyor; iptal etmek isterseniz buradan ya da takvimden yapabilirsiniz."));
+    var act = el("div", "actions"), ok = btn("primary", "Tamam");
+    if (canCancel(it)) {
+      var cancelB = btn("ghost-danger", "Rezervasyonu iptal et");
+      cancelB.addEventListener("click", function () { S.sheet = { kind: "cancel", it: it }; swapSheet(function (pp) { buildCancel(pp, it, code); }); });
+      act.append(cancelB);
+    }
+    ok.addEventListener("click", closeSheet);
+    act.append(ok); p.append(act);
+    setTimeout(function () { try { ok.focus(); } catch (e) {} }, 60);
+  }
+  function openCodeCancel() {
+    S.sheet = { kind: "code" };
+    openSheet(function (p) {
+      head(p, "İptal kodu ile", "Rezervasyonunuzu geri getirin");
+      p.append(el("p", "ptext", "Rezervasyonu yaptığınızda gösterilen 8 karakterlik kodu yazın. Rezervasyon bu telefona bağlanır ve buradan iptal edebilirsiniz."));
+      var f = el("div", "field"), l = el("label", null, "İptal kodu"); l.htmlFor = "codeInput";
+      var inp = el("input", "codein"); inp.id = "codeInput"; inp.type = "text"; inp.maxLength = 9; inp.placeholder = "ABCD-2345";
+      inp.setAttribute("autocapitalize", "characters"); inp.autocomplete = "off"; inp.spellcheck = false;
+      f.append(l, inp); p.append(f);
+      var er = errBox(); p.append(er);
+      var act = el("div", "actions"), back = btn("ghost", "Vazgeç"), ok = btn("primary", "Kodu kontrol et");
+      back.addEventListener("click", closeSheet);
+      var go = function () {
+        if (S.busy) return;
+        var c = cleanCode(inp.value);
+        if (c.length !== 8) return showErr(er, "Kod 8 karakter olmalı (ör. ABCD-2345).");
+        S.busy = true; ok.disabled = true; ok.textContent = "Kontrol ediliyor…"; showErr(er, "");
+        api("koduBul", c).then(function (res) {
+          S.busy = false; ok.disabled = false; ok.textContent = "Kodu kontrol et";
+          if (!res || !res.ok) { showErr(er, (res && res.mesaj) || "Bu koda ait aktif bir rezervasyon bulunamadı."); return; }
+          var list = res.kayitlar || [res.kayit];
+          remember(list, c);
+          S.sheet = { kind: "linked" };
+          swapSheet(function (pp) { buildLinked(pp, list, c); });
+          var first = list[0];
+          if (DEV[first.device] && S.section !== first.device) openSection(first.device);
+          if (first.date < S.week || first.date > addD(S.week, 6)) { S.moved = true; S.week = first.date; loadWeek(false); } else { render(); loadWeek(true); }
+        }).catch(function (e) { S.busy = false; ok.disabled = false; ok.textContent = "Kodu kontrol et"; showErr(er, errText(e)); });
+      };
+      ok.addEventListener("click", go);
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); go(); } });
+      act.append(back, ok); p.append(act);
+      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
+    });
+  }
+
+  // ---------- sorumlu: password-protected export of every record (Excel + printable PDF) ----------
+  function firstOfMonth(ds) { return ds.slice(0, 8) + "01"; }
+  function lastOfMonth(ds) { var p = ds.split("-").map(Number); return d2s(new Date(Date.UTC(p[0], p[1], 0))); }
+  function rangePresets() {
+    var t = S.today, pm = addD(firstOfMonth(t), -1);
+    return [["Bu ay", firstOfMonth(t), lastOfMonth(t)], ["Geçen ay", firstOfMonth(pm), lastOfMonth(pm)], ["Son 30 gün", addD(t, -29), t], ["Bu yıl", t.slice(0, 4) + "-01-01", t.slice(0, 4) + "-12-31"]];
+  }
+  function admRows() {
+    var a = S.adm; if (!a.data) return [];
+    return a.data.kayitlar.filter(function (it) {
+      return (a.dev === "tum" || it.device === a.dev) && (a.st === "tum" || (a.st === "gecerli" ? it.status === "aktif" : it.status === "iptal"));
+    });
+  }
+  function durMin(it) { return Math.max(0, dk(it.end) - dk(it.start)); }
+  function summarize(rows) {
+    var byDev = {}, byPerson = {}, valid = 0, mins = 0, cancelled = 0;
+    DEVICES.forEach(function (d) { byDev[d.id] = { ad: d.ad, n: 0, m: 0, ip: 0 }; });
+    rows.forEach(function (it) {
+      var d = byDev[it.device] || (byDev[it.device] = { ad: devOf(it.device).ad, n: 0, m: 0, ip: 0 });
+      if (it.status === "iptal") { d.ip++; cancelled++; return; }
+      d.n++; d.m += durMin(it); valid++; mins += durMin(it);
+      var k = normName(it.name), p = byPerson[k] || (byPerson[k] = { ad: it.name, n: 0, m: 0, devs: {} });
+      p.n++; p.m += durMin(it); p.devs[devOf(it.device).ad] = 1;
+    });
+    var people = Object.keys(byPerson).map(function (k) { return byPerson[k]; }).sort(function (a, b) { return b.m - a.m || b.n - a.n || (a.ad < b.ad ? -1 : 1); });
+    var devs = Object.keys(byDev).map(function (k) { return byDev[k]; });
+    return { valid: valid, mins: mins, cancelled: cancelled, people: people, devs: devs };
+  }
+  function admFilterText() {
+    var a = S.adm;
+    return { dev: a.dev === "tum" ? "Tüm cihazlar" : devOf(a.dev).ad, st: a.st === "tum" ? "Tümü (geçerli ve iptal)" : a.st === "gecerli" ? "Yalnız geçerli" : "Yalnız iptal edilen" };
+  }
+  function saveSess() { var a = S.adm; saveJSON(ADM_KEY, a.token ? { a: a.token, e: a.email } : null); }
+  function logout(msg) {
+    var a = S.adm, t = a.token;
+    a.token = ""; a.email = ""; a.data = null; a.step = "email"; a.info = ""; saveSess();
+    if (t && !msg) api("sorumluCikis", t).catch(function () {});
+    renderAdmin(); if (msg) toast(msg);
+  }
+  function renderAdmin() {
+    var v = $("view-sorumlu"); v.replaceChildren();
+    if (!S.adm.token) { v.append(adminLogin()); return; }
+    v.append(adminRange(), adminResult());
+  }
+  function adminLogin() {
+    var a = S.adm, c = el("div", "card");
+    c.append(el("h2", null, "Sorumlu girişi"));
+    var er = errBox(), act = el("div", "actions");
+    if (a.step !== "code") {
+      c.append(el("p", "muted", "Bu bölüm yalnızca laboratuvar sorumlusu içindir. E-posta adresinizi yazın; adres yetkiliyse 6 haneli giriş kodu gönderilir."));
+      var f = el("div", "field"), l = el("label", null, "E-posta"); l.htmlFor = "admMail";
+      var inp = el("input"); inp.id = "admMail"; inp.type = "email"; inp.autocomplete = "email"; inp.spellcheck = false;
+      inp.setAttribute("inputmode", "email"); inp.setAttribute("autocapitalize", "none"); inp.placeholder = "ad.soyad@mehmetakif.edu.tr"; inp.value = a.pend || a.email || "";
+      f.append(l, inp); c.append(f, er);
+      var send = btn("primary", "Kod gönder");
+      var go = function () {
+        if (S.busy) return;
+        var m = inp.value.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) return showErr(er, "Geçerli bir e-posta adresi yazın.");
+        S.busy = true; send.disabled = true; send.textContent = "Gönderiliyor…"; showErr(er, "");
+        api("sorumluKodGonder", m).then(function (res) {
+          S.busy = false; send.disabled = false; send.textContent = "Kod gönder";
+          if (!res || !res.ok) { showErr(er, (res && res.mesaj) || "Kod gönderilemedi."); return; }
+          a.pend = m; a.step = "code"; a.info = res.mesaj || ""; renderAdmin();
+        }).catch(function (e) { S.busy = false; send.disabled = false; send.textContent = "Kod gönder"; showErr(er, errText(e)); });
+      };
+      send.addEventListener("click", go);
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); go(); } });
+      act.append(send); c.append(act);
+      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
+      return c;
+    }
+    c.append(el("p", "ptext", a.info || (a.pend + " adresine giriş kodu gönderildi.")));
+    var fc = el("div", "field"), lc = el("label", null, "Giriş kodu"); lc.htmlFor = "admCode";
+    var ci = el("input", "codein"); ci.id = "admCode"; ci.type = "text"; ci.maxLength = 6; ci.placeholder = "123456";
+    ci.setAttribute("inputmode", "numeric"); ci.autocomplete = "one-time-code"; ci.spellcheck = false;
+    fc.append(lc, ci); c.append(fc, el("p", "hint", "Kodu göremiyorsanız gereksiz (spam) klasörüne bakın. Kod 10 dakika geçerlidir."), er);
+    var back = btn("ghost", "E-postayı değiştir"), again = btn("ghost", "Yeni kod"), ok = btn("primary", "Giriş");
+    back.addEventListener("click", function () { a.step = "email"; renderAdmin(); });
+    again.addEventListener("click", function () { a.step = "email"; renderAdmin(); setTimeout(function () { var b = $("view-sorumlu").querySelector(".btn.primary"); if (b) b.click(); }, 30); });
+    var go2 = function () {
+      if (S.busy) return;
+      var k = ci.value.replace(/\D/g, "");
+      if (k.length !== 6) return showErr(er, "6 haneli kodu yazın.");
+      S.busy = true; ok.disabled = true; ok.textContent = "Kontrol ediliyor…"; showErr(er, "");
+      api("sorumluKodDogrula", a.pend, k).then(function (res) {
+        S.busy = false; ok.disabled = false; ok.textContent = "Giriş";
+        if (!res || !res.ok) { showErr(er, (res && res.mesaj) || "Giriş yapılamadı."); return; }
+        applyNow(res.simdi);
+        a.token = res.anahtar; a.email = res.eposta; a.url = res.tabloAdresi || ""; a.step = "email"; a.info = ""; saveSess();
+        var pr = rangePresets()[0]; a.from = pr[1]; a.to = pr[2];
+        renderAdmin(); fetchDokum();
+      }).catch(function (e) { S.busy = false; ok.disabled = false; ok.textContent = "Giriş"; showErr(er, errText(e)); });
+    };
+    ok.addEventListener("click", go2);
+    ci.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); go2(); } });
+    ci.addEventListener("input", function () { if (ci.value.replace(/\D/g, "").length === 6 && !S.busy) go2(); });
+    act.append(back, again, ok); c.append(act);
+    setTimeout(function () { try { ci.focus(); } catch (e) {} }, 60);
+    return c;
+  }
+  function chipRow(opts, cur, onPick) {
+    var box = el("div", "filters");
+    opts.forEach(function (o) {
+      var c = el("button", "chip", o[1]); c.type = "button";
+      c.setAttribute("aria-pressed", String(cur === o[0]));
+      c.addEventListener("click", function () { onPick(o[0]); });
+      box.append(c);
+    });
+    return box;
+  }
+  function adminRange() {
+    var a = S.adm, c = el("div", "card");
+    var h = el("div", "card-h"), out = el("button", "linkbtn", "Çıkış yap");
+    out.type = "button"; out.addEventListener("click", function () { logout(); });
+    h.append(el("h2", null, "Kayıt dökümü"), out); c.append(h);
+    if (a.email) c.append(el("p", "hint", "Giriş: " + a.email));
+    var pr = rangePresets();
+    c.append(chipRow(pr.map(function (x) { return [x[1] + "|" + x[2], x[0]]; }), a.from + "|" + a.to, function (k) { var p = k.split("|"); a.from = p[0]; a.to = p[1]; renderAdmin(); fetchDokum(); }));
+    var times = el("div", "times");
+    [["admFrom", "Başlangıç", "from"], ["admTo", "Bitiş", "to"]].forEach(function (x) {
+      var f = el("div", "field"), l = el("label", null, x[1]); l.htmlFor = x[0];
+      var inp = el("input"); inp.id = x[0]; inp.type = "date"; inp.value = a[x[2]];
+      inp.addEventListener("change", function () { if (/^\d{4}-\d{2}-\d{2}$/.test(inp.value)) { a[x[2]] = inp.value; renderAdmin(); fetchDokum(); } });
+      f.append(l, inp); times.append(f);
+    });
+    c.append(times);
+    var fd = el("div", "field"); fd.append(el("span", "lbl", "Cihaz"), chipRow([["tum", "Tümü"]].concat(DEVICES.map(function (d) { return [d.id, d.ad]; })), a.dev, function (k) { a.dev = k; renderAdmin(); }));
+    var fs = el("div", "field"); fs.append(el("span", "lbl", "Durum"), chipRow([["tum", "Tümü"], ["gecerli", "Geçerli"], ["iptal", "İptal edilen"]], a.st, function (k) { a.st = k; renderAdmin(); }));
+    c.append(fd, fs);
+    return c;
+  }
+  function tileEl(v, t) { var d = el("div", "tile"); d.append(el("b", null, v), el("span", null, t)); return d; }
+  function adminResult() {
+    var a = S.adm, c = el("div", "card");
+    if (a.loading) { c.append(el("p", "muted", "Kayıtlar getiriliyor…")); return c; }
+    if (a.err) { var e = errBox(); showErr(e, a.err); c.append(e); return c; }
+    if (!a.data) { c.append(el("p", "muted", "Tarih aralığı seçin.")); return c; }
+    var rows = admRows(), sm = summarize(rows);
+    c.append(el("h2", null, trDate(a.data.bas) + " – " + trDate(a.data.bit)));
+    var tiles = el("div", "tiles");
+    tiles.append(tileEl(String(sm.valid), "geçerli rezervasyon"), tileEl(num1(sm.mins / 60), "toplam saat"), tileEl(String(sm.people.length), "kişi"), tileEl(String(sm.cancelled), "iptal edilen"));
+    c.append(tiles);
+    var act = el("div", "actions"), xb = btn("primary", "Excel indir (.xlsx)"), pb = btn("ghost", "PDF / Yazdır");
+    xb.disabled = pb.disabled = !rows.length;
+    xb.addEventListener("click", function () { try { download(buildXlsx(rows, sm), exportName("xlsx"), XLSX_TYPE); } catch (er) { toast("Excel dosyası oluşturulamadı."); } });
+    pb.addEventListener("click", function () { printReport(rows, sm); });
+    act.style.justifyContent = "flex-start"; act.append(xb, pb); c.append(act);
+    if (!rows.length) { c.append(el("p", "muted", "Bu seçime uyan kayıt yok.")); return c; }
+    c.append(el("h3", null, "Cihaz bazında"));
+    var t1 = tableEl(["Cihaz", "Geçerli", "Saat", "İptal"], [1, 2, 3]);
+    sm.devs.forEach(function (d) { if (a.dev !== "tum" && d.ad !== devOf(a.dev).ad) return; t1.add([d.ad, String(d.n), num1(d.m / 60), String(d.ip)]); });
+    c.append(t1.wrap);
+    if (sm.people.length) {
+      c.append(el("h3", null, "Kişi bazında"));
+      var t2 = tableEl(["Ad Soyad", "Geçerli", "Saat", "Cihazlar"], [1, 2], [3]);
+      sm.people.slice(0, 12).forEach(function (p) { t2.add([p.ad, String(p.n), num1(p.m / 60), Object.keys(p.devs).join(", ")]); });
+      c.append(t2.wrap);
+      if (sm.people.length > 12) c.append(el("p", "hint", "İlk 12 kişi gösteriliyor; tamamı Excel ve PDF dökümünde."));
+    }
+    c.append(el("h3", null, "Son kayıtlar"));
+    var rl = el("ul", "reclist");
+    rows.slice(-15).reverse().forEach(function (it) {
+      var li = el("li");
+      li.append(el("span", "rl-when", trDate(it.date) + " · " + timeText(it) + " · " + devOf(it.device).ad),
+        el("span", "pill " + (it.status === "iptal" ? "iptal" : "aktif"), it.status === "iptal" ? "İptal" : "Geçerli"),
+        el("span", "rl-who", it.name));
+      rl.append(li);
+    });
+    c.append(rl);
+    if (rows.length > 15) c.append(el("p", "hint", "Son 15 kayıt gösteriliyor; tamamı Excel ve PDF dökümünde."));
+    var note = el("p", "hint");
+    note.append(document.createTextNode("Tüm kayıtlar Google E-Tablo'daki “Kayıtlar” sayfasında da kalıcı olarak durur; tabloya yalnızca paylaşım yaptığınız kişiler erişebilir."));
+    if (a.url) { note.append(document.createTextNode(" ")); var ln = el("a", null, "Tabloyu aç"); ln.href = a.url; ln.target = "_blank"; ln.rel = "noopener"; note.append(ln); }
+    c.append(note);
+    return c;
+  }
+  function tableEl(heads, numCols, wrapCols) {
+    wrapCols = wrapCols || [];
+    var wrap = el("div", "tbl-wrap"), t = el("table", "tbl"), th = el("thead"), tr = el("tr"), tb = el("tbody");
+    heads.forEach(function (h, i) { tr.append(el("th", numCols.indexOf(i) >= 0 ? "n" : null, h)); });
+    th.append(tr); t.append(th, tb); wrap.append(t);
+    return { wrap: wrap, add: function (cells) { var r = el("tr"); cells.forEach(function (x, i) { r.append(el("td", numCols.indexOf(i) >= 0 ? "n" : wrapCols.indexOf(i) >= 0 ? "wrap" : null, x)); }); tb.append(r); } };
+  }
+  var admReq = 0;
+  function fetchDokum() {
+    var a = S.adm, my = ++admReq;
+    if (!a.token) return;
+    a.loading = true; a.err = ""; renderAdmin();
+    api("dokum", a.token, a.from, a.to).then(function (res) {
+      if (my !== admReq) return;
+      a.loading = false;
+      if (!res || !res.ok) {
+        if (res && res.oturumYok) { logout("Oturumun süresi doldu; yeniden giriş yapın."); return; }
+        a.err = (res && res.mesaj) || "Kayıtlar alınamadı."; renderAdmin(); return;
+      }
+      applyNow(res.simdi);
+      a.data = res; a.from = res.bas; a.to = res.bit; a.email = res.eposta || a.email; a.url = res.tabloAdresi || a.url; renderAdmin();
+    }).catch(function (e) { if (my !== admReq) return; a.loading = false; a.err = errText(e); renderAdmin(); });
+  }
+  function exportName(ext) {
+    var a = S.adm;
+    return "merkez-lab-dokum_" + a.data.bas + "_" + a.data.bit + (a.dev !== "tum" ? "_" + a.dev : "") + (a.st !== "tum" ? "_" + a.st : "") + "." + ext;
+  }
+
+  // printable report → the browser's "Save as PDF"
+  function printReport(rows, sm) {
+    var a = S.adm, ft = admFilterText(), rp = el("div", "rp");
+    rp.append(el("p", "rp-k", CFG.kurum || ""), el("h1", null, (CFG.laboratuvar || "") + " · Cihaz Rezervasyon Dökümü"),
+      el("p", "rp-meta", "Tarih aralığı: " + trDate(a.data.bas) + " – " + trDate(a.data.bit) + " · Cihaz: " + ft.dev + " · Durum: " + ft.st + " · Oluşturma: " + trDate(a.data.olusturma.slice(0, 10)) + " " + a.data.olusturma.slice(11, 16)));
+    rp.append(el("h2", null, "Özet"));
+    var t1 = rpTable(["Cihaz", "Geçerli rezervasyon", "Toplam saat", "İptal edilen"], [1, 2, 3]);
+    sm.devs.forEach(function (d) { if (a.dev !== "tum" && d.ad !== devOf(a.dev).ad) return; t1.add([d.ad, String(d.n), num1(d.m / 60), String(d.ip)]); });
+    t1.add(["Toplam", String(sm.valid), num1(sm.mins / 60), String(sm.cancelled)], "sum");
+    rp.append(t1.t);
+    rp.append(el("h2", null, "Kayıtlar (" + rows.length + ")"));
+    var t2 = rpTable(["#", "Tarih", "Gün", "Cihaz", "Saat", "Süre", "Ad Soyad", "Durum", "Kayıt zamanı", "İptal zamanı"], [0, 5]);
+    rows.forEach(function (it, i) {
+      t2.add([String(i + 1), trDate(it.date), GUN[dow(it.date)], devOf(it.device).ad, timeText(it), num1(durMin(it) / 60), it.name,
+        it.status === "iptal" ? "İptal edildi" : "Geçerli", stampTR(it.created), stampTR(it.cancelled)]);
+    });
+    rp.append(t2.t);
+    var sign = el("div", "rp-sign"), s1 = el("div"), s2 = el("div");
+    s1.append(document.createTextNode("Düzenleyen:"), el("span")); s2.append(document.createTextNode("İmza:"), el("span"));
+    sign.append(s1, s2); rp.append(sign);
+    $("printArea").replaceChildren(rp);
+    var old = document.title;
+    document.title = exportName("pdf").replace(/\.pdf$/, "");
+    var done = function () { document.title = old; window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    setTimeout(function () { try { window.print(); } catch (e) { done(); } }, 60);
+  }
+  function stampTR(s) { return s ? trDate(s.slice(0, 10)) + " " + s.slice(11, 16) : ""; }
+  function rpTable(heads, numCols) {
+    var t = el("table"), th = el("thead"), tr = el("tr"), tb = el("tbody");
+    heads.forEach(function (h, i) { tr.append(el("th", numCols.indexOf(i) >= 0 ? "n" : null, h)); });
+    th.append(tr); t.append(th, tb);
+    return { t: t, add: function (cells, cls) { var r = el("tr", cls || null); cells.forEach(function (x, i) { r.append(el("td", numCols.indexOf(i) >= 0 ? "n" : null, x)); }); tb.append(r); } };
+  }
+
+  // ---------- .xlsx writer: SpreadsheetML parts in an uncompressed zip, no library needed ----------
+  var XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  var CRC_T = (function () { var t = [], c, n, k; for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zipStore(files) {
+    var enc = new TextEncoder(), parts = [], central = [], off = 0;
+    function u16(v) { return [v & 255, (v >>> 8) & 255]; }
+    function u32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+    files.forEach(function (f) {
+      var name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+      var common = [].concat(u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0));
+      var local = new Uint8Array([0x50, 0x4B, 0x03, 0x04].concat(common));
+      parts.push(local, name, data);
+      central.push(new Uint8Array([0x50, 0x4B, 0x01, 0x02].concat(u16(20), common, u16(0), u16(0), u16(0), u32(0), u32(off))), name);
+      off += local.length + name.length + data.length;
+    });
+    var cSize = central.reduce(function (s, p) { return s + p.length; }, 0);
+    var end = new Uint8Array([0x50, 0x4B, 0x05, 0x06].concat(u16(0), u16(0), u16(files.length), u16(files.length), u32(cSize), u32(off), u16(0)));
+    return new Blob(parts.concat(central, [end]), { type: XLSX_TYPE });
+  }
+  function xe(s) { return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function colName(i) { var s = ""; i++; while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+  function xDate(ds) { var p = ds.split("-").map(Number); return Date.UTC(p[0], p[1] - 1, p[2]) / 864e5 + 25569; }
+  function xTime(t) { return dk(t) / 1440; }
+  function xStamp(s) { if (!s) return null; var m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(s); return m ? xDate(m[1]) + (Number(m[2]) * 3600 + Number(m[3]) * 60 + Number(m[4] || 0)) / 86400 : null; }
+  // cell: string | number | {v, s} ; styles: 0 text, 1 header, 2 date, 3 time, 4 decimal, 5 date+time, 6 title, 7 bold
+  function sheetXml(rows, opt) {
+    var out = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'];
+    if (opt.freeze) out.push('<sheetViews><sheetView workbookViewId="0"><pane ySplit="' + opt.freeze + '" topLeftCell="A' + (opt.freeze + 1) + '" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>');
+    out.push('<sheetFormatPr defaultRowHeight="15"/><cols>');
+    opt.widths.forEach(function (w, i) { out.push('<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'); });
+    out.push('</cols><sheetData>');
+    rows.forEach(function (r, ri) {
+      out.push('<row r="' + (ri + 1) + '">');
+      r.forEach(function (c, ci) {
+        if (c == null || c === "") return;
+        var v = typeof c === "object" ? c.v : c, s = typeof c === "object" ? (c.s || 0) : 0, ref = colName(ci) + (ri + 1);
+        if (v == null || v === "") return;
+        if (typeof v === "number") out.push('<c r="' + ref + '"' + (s ? ' s="' + s + '"' : "") + '><v>' + v + '</v></c>');
+        else out.push('<c r="' + ref + '" t="inlineStr"' + (s ? ' s="' + s + '"' : "") + '><is><t xml:space="preserve">' + xe(v) + '</t></is></c>');
+      });
+      out.push('</row>');
+    });
+    out.push('</sheetData>');
+    if (opt.filter) out.push('<autoFilter ref="' + opt.filter + '"/>');
+    out.push('<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>');
+    return out.join("");
+  }
+  function buildXlsx(rows, sm) {
+    var a = S.adm, ft = admFilterText();
+    var H = function (t) { return { v: t, s: 1 }; };
+    var o = [
+      [{ v: (CFG.kurum || "") + " · " + (CFG.laboratuvar || ""), s: 6 }],
+      [{ v: "Cihaz rezervasyon dökümü", s: 7 }],
+      ["Tarih aralığı", trDate(a.data.bas) + " – " + trDate(a.data.bit)],
+      ["Cihaz", ft.dev], ["Durum", ft.st],
+      ["Oluşturma", { v: xStamp(a.data.olusturma), s: 5 }],
+      [],
+      [H("Cihaz"), H("Geçerli rezervasyon"), H("Toplam saat"), H("İptal edilen")]
+    ];
+    sm.devs.forEach(function (d) { if (a.dev !== "tum" && d.ad !== devOf(a.dev).ad) return; o.push([d.ad, d.n, { v: Math.round(d.m / 6) / 10, s: 4 }, d.ip]); });
+    o.push([{ v: "Toplam", s: 7 }, { v: sm.valid, s: 7 }, { v: Math.round(sm.mins / 6) / 10, s: 4 }, { v: sm.cancelled, s: 7 }], []);
+    o.push([H("Ad Soyad"), H("Geçerli rezervasyon"), H("Toplam saat"), H("Cihazlar")]);
+    sm.people.forEach(function (p) { o.push([p.ad, p.n, { v: Math.round(p.m / 6) / 10, s: 4 }, Object.keys(p.devs).join(", ")]); });
+    var d = [[H("Sıra"), H("Tarih"), H("Gün"), H("Cihaz"), H("Başlangıç"), H("Bitiş"), H("Süre (saat)"), H("Ad Soyad"), H("Durum"), H("Kayıt zamanı"), H("İptal zamanı"), H("Kayıt No")]];
+    rows.forEach(function (it, i) {
+      d.push([i + 1, { v: xDate(it.date), s: 2 }, GUN[dow(it.date)], devOf(it.device).ad, { v: xTime(it.start), s: 3 }, { v: xTime(it.end), s: 3 },
+        { v: Math.round(durMin(it) / 6) / 10, s: 4 }, it.name, it.status === "iptal" ? "İptal edildi" : "Geçerli",
+        it.created ? { v: xStamp(it.created), s: 5 } : "", it.cancelled ? { v: xStamp(it.cancelled), s: 5 } : "", it.id]);
+    });
+    var dRef = "A1:L" + d.length;
+    var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<numFmts count="4"><numFmt numFmtId="164" formatCode="dd.mm.yyyy"/><numFmt numFmtId="165" formatCode="hh:mm"/><numFmt numFmtId="166" formatCode="0.0"/><numFmt numFmtId="167" formatCode="dd.mm.yyyy hh:mm"/></numFmts>' +
+      '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts>' +
+      '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCEFEE"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+      '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
+      '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+      '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+      '<xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+      '<xf numFmtId="167" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+      '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>' +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    var files = [
+      { name: "[Content_Types].xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+      { name: "_rels/.rels", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: "xl/workbook.xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Özet" sheetId="1" r:id="rId1"/><sheet name="Döküm" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">\'Döküm\'!$A$1:$L$' + d.length + '</definedName></definedNames></workbook>' },
+      { name: "xl/_rels/workbook.xml.rels", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+      { name: "xl/styles.xml", data: styles },
+      { name: "xl/worksheets/sheet1.xml", data: sheetXml(o, { widths: [30, 20, 14, 34] }) },
+      { name: "xl/worksheets/sheet2.xml", data: sheetXml(d, { freeze: 1, filter: dRef, widths: [7, 12, 11, 20, 10, 9, 11, 26, 13, 17, 17, 10] }) }
+    ];
+    return zipStore(files);
+  }
+
+  // ---------- add to home screen ----------
+  var INSTALL_KEY = "merkezlab.kurulumGizli";
+  var PLATS = {
+    ios: {
+      ad: "iPhone / iPad",
+      adimlar: [
+        "Bağlantıyı **Safari**'de açın. WhatsApp gibi bir uygulamanın içinden açıldıysa **Safari'de Aç**'a dokunun.",
+        "Alttaki **Paylaş** düğmesine {SHARE} dokunun.",
+        "Listeyi aşağı kaydırıp **Ana Ekrana Ekle**'yi {ADD} seçin.",
+        "Sağ üstteki **Ekle**'ye dokunun. Simge ana ekranınıza gelir ve uygulama oradan açılır."
+      ],
+      not: "Apple, iPhone ve iPad'de sitelerin kendiliğinden yükleme yapmasına izin vermez; bu yüzden yükleme Paylaş menüsünden yapılır. Chrome'da da **Paylaş → Ana Ekrana Ekle** yolu çalışır."
+    },
+    android: {
+      ad: "Android",
+      adimlar: [
+        "Bağlantıyı **Chrome**'da açın. WhatsApp içinden açıldıysa sağ üstteki **⋮** menüsünden **Chrome'da aç**'ı seçin.",
+        "Sağ üstteki **⋮** menüsüne dokunun.",
+        "**Uygulamayı yükle**'yi (bazı sürümlerde **Ana ekrana ekle**) seçin, ardından **Yükle** ya da **Ekle**'ye dokunun."
+      ],
+      not: "Samsung Internet'te: alttaki **≡** menüsü → **Sayfa ekle** → **Ana ekran**."
+    },
+    windows: {
+      ad: "Windows",
+      adimlar: [
+        "**Chrome** ya da **Edge**'de adres çubuğunun sağındaki **Yükle** simgesine (ekran ve ok) tıklayın.",
+        "Simge görünmüyorsa: Edge'de **…** → **Uygulamalar** → **Bu siteyi uygulama olarak yükle**; Chrome'da **⋮** → **Kaydet ve paylaş** → **Sayfayı uygulama olarak yükle**.",
+        "**Yükle**'ye tıklayın. Uygulama Başlat menüsüne ve uygulama listesine eklenir."
+      ],
+      not: "Yüklenen uygulama kendi penceresinde, kendi simgesiyle açılır."
+    }
+  };
+  function platform() {
+    var ua = navigator.userAgent || "";
+    if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "ios";
+    if (/Android/i.test(ua)) return "android";
+    return "windows";
+  }
+  function isStandalone() {
+    try { if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true; } catch (e) {}
+    try { if (window.navigator.standalone) return true; } catch (e) {}
+    return false;
+  }
+  var GLYPH = {
+    SHARE: '<svg class="ios-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Paylaş simgesi"><path d="M8 9H6.5A1.5 1.5 0 0 0 5 10.5v9A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 17.5 9H16"/><path d="M12 3v11M8.5 6.5L12 3l3.5 3.5"/></svg>',
+    ADD: '<svg class="ios-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="Ana Ekrana Ekle simgesi"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>'
+  };
+  function richText(parent, s) {
+    String(s).split("**").forEach(function (part, i) {
+      if (!part) return;
+      if (i % 2) { parent.append(el("b", null, part)); return; }
+      part.split(/\{(SHARE|ADD)\}/).forEach(function (q, j) { if (j % 2) parent.append(svgEl(GLYPH[q])); else if (q) parent.append(document.createTextNode(q)); });
+    });
+    return parent;
+  }
+  function openInstall() {
+    var cur = platform();
+    S.sheet = { kind: "install" };
+    openSheet(function (p) {
+      p.append(el("p", "p-eyebrow", "UYGULAMA OLARAK EKLE"));
+      var h = el("h2", null, "Ana ekranınıza ekleyin"); h.id = "pTitle"; p.append(h);
+      var chips = el("div", "filters"), body = el("div", "view");
+      function show(k) {
+        Array.prototype.forEach.call(chips.children, function (c) { c.setAttribute("aria-pressed", String(c.getAttribute("data-k") === k)); });
+        var pl = PLATS[k], ol = el("ol", "steps");
+        pl.adimlar.forEach(function (a) { ol.append(richText(el("li"), a)); });
+        body.replaceChildren(ol, richText(el("p", "alt"), pl.not));
+      }
+      Object.keys(PLATS).forEach(function (k) {
+        var c = el("button", "chip", PLATS[k].ad); c.type = "button"; c.setAttribute("data-k", k);
+        c.addEventListener("click", function () { show(k); });
+        chips.append(c);
+      });
+      p.append(chips, body);
+      p.append(el("p", "hint", cur === "ios" ? "Eklendikten sonra uygulama ana ekrandan kendi simgesiyle açılır." : "Tarayıcınız yükleme penceresini açamadıysa bu adımlarla yükleyebilirsiniz. Eklendikten sonra uygulama kendi simgesiyle açılır."));
+      var act = el("div", "actions"), ok = btn("primary", "Tamam");
+      ok.addEventListener("click", function () { hideInstallBar(); closeSheet(); });
+      act.append(ok); p.append(act);
+      show(cur);
+    });
+  }
+  // the bar (with its "Yükle" button) shows on every platform until the app is installed; × hides it for this visit only
+  function hideInstallBar() { $("installBar").hidden = true; ssSet(INSTALL_KEY, "1"); }
+  var installEvt = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); installEvt = e;
+    if (!isStandalone() && !ssGet(INSTALL_KEY)) $("installBar").hidden = false;
+  });
+  window.addEventListener("appinstalled", function () { installEvt = null; $("installBar").hidden = true; toast("Uygulama yüklendi."); });
+  // Chrome / Edge / Samsung Internet: the browser's own install window; elsewhere (iPhone, Firefox…) the steps for this device
+  function installAction() {
+    if (!installEvt) { openInstall(); return; }
+    var ev = installEvt; installEvt = null;
+    try {
+      ev.prompt();
+      ev.userChoice.then(function (c) { if (c && c.outcome === "accepted") $("installBar").hidden = true; }, function () { openInstall(); });
+    } catch (e) { openInstall(); }
+  }
+  (function () {
+    if (isStandalone() || ssGet(INSTALL_KEY)) return;
+    var pl = platform();
+    if (pl === "windows") { $("installTitle").textContent = "Uygulamayı bilgisayarınıza yükleyin"; $("installSub").textContent = "Başlat menüsünden kendi penceresinde açılsın."; }
+    $("installBar").hidden = false;
+  })();
+  $("installHow").addEventListener("click", installAction);
+  $("installClose").addEventListener("click", hideInstallBar);
+
+  // the Apps Script link itself: point people to the app address
+  if (GAS && CFG.uygulamaAdresi) {
+    var mv = $("movedNote");
+    mv.append(document.createTextNode("Uygulamanın adresi: "));
+    var a0 = el("a", null, CFG.uygulamaAdresi); a0.href = CFG.uygulamaAdresi; a0.target = "_top";
+    mv.append(a0, document.createTextNode(". Ana ekrana eklemek için bu adresi açın."));
+    mv.hidden = false;
+  }
+  if (!GAS) {
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    }
+    if (!SETUP) api("ayar").then(function (r) {
+      if (!r || !r.ayar || !Array.isArray(r.ayar.cihazlar)) return;
+      saveJSON(CFG_KEY, r.ayar);
+      if (cfgSig(r.ayar) !== cfgSig(CFG)) {
+        try { if (!sessionStorage.getItem("merkezlab.ayarYenilendi")) { sessionStorage.setItem("merkezlab.ayarYenilendi", "1"); location.reload(); } } catch (e) {}
+      }
+    }).catch(function () {});
+  }
+
+  // ---------- wiring ----------
+  $("scrim").addEventListener("click", closeSheet);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
+  $("prevW").addEventListener("click", function () { if (S.week <= S.today) return; var w = addD(S.week, -7); S.week = w < S.today ? S.today : w; S.moved = S.week !== S.today; loadWeek(false); });
+  $("nextW").addEventListener("click", function () { S.moved = true; S.week = addD(S.week, 7); loadWeek(false); });
+  $("thisW").addEventListener("click", function () { S.moved = false; S.week = S.today; loadWeek(false); });
+  $("codeCancelHome").addEventListener("click", openCodeCancel);
+  $("adminLink").addEventListener("click", function () { openAdmin(); });
+  $("status").addEventListener("click", function () { if (SETUP) return; loadWeek(true); if (S.view === "sorumlu" && S.adm.data) fetchDokum(); });
+  function setView(v) {
+    S.view = v;
+    var home = v === "home", dev = DEV[S.section];
+    $("view-home").hidden = !home;
+    $("homeBtn").hidden = home;
+    $("eyebrow").hidden = home;
+    $("pageTitle").textContent = home ? "Cihaz Rezervasyonu" : v === "sorumlu" ? "Sorumlu" : dev ? dev.ad : "Cihaz Rezervasyonu";
+    $("view-takvim").hidden = v !== "takvim";
+    $("view-sorumlu").hidden = v !== "sorumlu";
+    render();
+  }
+  function footFor(dev) {
+    var f = $("calFoot"); f.replaceChildren();
+    var parts = ["Laboratuvar her gün " + CFG.basla + "–" + CFG.bitis + " arasında açık. Aynı cihazda saatler çakışamaz."];
+    if (dev.kapatir) parts.push("Hücre kültürü rezervasyonu süresince laboratuvardaki diğer cihazlar başka kimseye verilmez.");
+    else if (hasLinks(dev.id)) parts.push(lockName(dev.id).charAt(0).toLocaleUpperCase("tr-TR") + lockName(dev.id).slice(1) + " rezervasyonu olan saatlerde bu cihaz kullanılamaz.");
+    parts.push("Rezervasyonu yalnızca onu yapan kişi, saati gelmeden iptal edebilir. Takvimde yalnızca bugün ve sonrasındaki rezervasyonlar görünür.");
+    f.append(document.createTextNode(parts.join(" ") + " Telefonunuz değiştiyse rezervasyonunuzu "));
+    var b = el("button", null, "iptal kodunuzla geri getirin"); b.type = "button"; b.addEventListener("click", openCodeCancel);
+    f.append(b, document.createTextNode("."));
+  }
+  function openSection(id, push) {
+    if (!DEV[id]) return goHome(false);
+    var was = S.section;
+    S.section = id;
+    footFor(DEV[id]);
+    if (push !== false) { try { history.pushState({ s: id, fromHome: true }, "", "#" + id); } catch (e) {} }
+    setView("takvim");
+    if (was !== id) { try { window.scrollTo(0, 0); } catch (e) {} }
+  }
+  function openAdmin(push) {
+    S.section = null;
+    if (push !== false) { try { history.pushState({ s: "sorumlu", fromHome: true }, "", "#sorumlu"); } catch (e) {} }
+    setView("sorumlu");
+    if (S.adm.token && !S.adm.data && !S.adm.loading) {
+      if (!S.adm.from) { var pr = rangePresets()[0]; S.adm.from = pr[1]; S.adm.to = pr[2]; }
+      fetchDokum();
+    }
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function goHome(push) {
+    S.section = null;
+    if (push !== false) { try { history.pushState({ s: null }, "", location.pathname + location.search); } catch (e) {} }
+    setView("home");
+    if (S.week !== S.today) { S.moved = false; S.week = S.today; loadWeek(true); }
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function route() {
+    var h = (location.hash || "").replace(/^#/, "");
+    if (DEV[h]) openSection(h, false); else if (h === "sorumlu") openAdmin(false); else goHome(false);
+  }
+  window.addEventListener("popstate", route);
+  $("homeBtn").addEventListener("click", function () {
+    if (history.state && history.state.fromHome) { try { history.back(); return; } catch (e) {} }
+    goHome();
+  });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && !S.busy && !SETUP) loadWeek(true); });
+  setInterval(function () { if (!document.hidden && !S.busy && !SETUP && S.view !== "sorumlu" && $("sheet").hidden) loadWeek(true); }, 30000);
+  // the home page's "right now" lines move with the clock even between refreshes
+  setInterval(function () { if (!document.hidden && S.view === "home" && $("sheet").hidden) { renderHome(); renderMine(); } }, 60000);
+
+  // static texts from the settings
+  $("labName").textContent = CFG.laboratuvar || "Merkez Laboratuvarı";
+  $("kurumName").textContent = CFG.kurum || "";
+  $("eyebrow").textContent = "Burdur MAKÜ · " + (CFG.laboratuvar || "Merkez Laboratuvarı");
+  $("hoursLine").title = "Rezervasyon saatleri";
+  $("hoursLine").textContent = (CLOSED.length ? "AÇIK GÜNLER " : "HER GÜN ") + CFG.basla + "–" + CFG.bitis;
+  if (MARK.img) {
+    var mi = el("img"); mi.alt = ""; mi.width = 76; mi.height = 76;
+    mi.addEventListener("error", function () { $("heroMark").innerHTML = MARK.svg; });
+    mi.src = IMG_BASE + MARK.img; $("heroMark").append(mi);
+  } else $("heroMark").innerHTML = MARK.svg;
+  (function () { var u = $("uniLogo"); u.addEventListener("load", function () { u.hidden = false; }); u.src = IMG_BASE + "maku-logo.png"; })();
+  $("setupNote").hidden = !SETUP;
+  setStatus();
+  route();
+  if (!SETUP) loadWeek(false); else { S.loading = false; render(); }
+})();
+</script>
+</body>
+</html>
