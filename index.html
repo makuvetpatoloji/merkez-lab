@@ -25,6 +25,7 @@
   --pri:#0E7C7B; --pri-ink:#FFFFFF; --pri-soft:#DCEFEE;
   --acc:#C93A57; --acc-soft:#F8E1E6;
   --free:#4BAA66; --past:#BFCBCD; --lock:#7F9093; --lock-2:#CBD5D7;
+  --maint:#B45F06; --maint-2:#F6E3CC; --maint-ink:#FFFFFF;
   --ok:#1F7A4D; --danger:#B42318; --danger-soft:#FCE8E5;
   --scrim:rgba(8,24,28,.5); --shadow:rgba(10,40,45,.18);
   --f-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
@@ -38,6 +39,7 @@
     --pri:#4CC3BD; --pri-ink:#082224; --pri-soft:#173F40;
     --acc:#F2839A; --acc-soft:#3B1E26;
     --free:#3B8F55; --past:#2F4A4F; --lock:#6B8185; --lock-2:#2B4347;
+    --maint:#E8A15A; --maint-2:#3F2C18; --maint-ink:#2A1A08;
     --ok:#5AD39A; --danger:#FF8F80; --danger-soft:#3E1F22;
     --scrim:rgba(0,0,0,.6); --shadow:rgba(0,0,0,.5);
     color-scheme:dark;
@@ -93,6 +95,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
 .live.free::before{background:var(--free)}
 .live.busy::before{background:var(--acc)}
 .live.lock::before{background:var(--lock)}
+.live.maint::before{background:var(--maint)}
 .sc-sub{font:500 12px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
 .seccard > svg{width:20px;height:20px;color:var(--muted)}
 .mine-box h2{margin:0;font:700 17px/1.2 var(--f-display)}
@@ -118,6 +121,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
 .legend .l-free{background:var(--free)}
 .legend .l-busy{background:linear-gradient(90deg,#3A3F9F 0 50%,#E08A2E 50%)}
 .legend .l-lock{background:repeating-linear-gradient(135deg,var(--lock) 0 2px,var(--lock-2) 2px 5px)}
+.legend .l-maint{background:repeating-linear-gradient(135deg,var(--maint) 0 2px,var(--maint-2) 2px 5px)}
 
 .days{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .day{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;padding:14px 12px;border-top:1px solid var(--line)}
@@ -139,6 +143,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
 .tl.closed{background:repeating-linear-gradient(135deg,var(--lock-2) 0 3px,var(--track) 3px 7px)}
 .seg{position:absolute;top:0;bottom:0}
 .seg.lockseg{background:repeating-linear-gradient(135deg,var(--lock) 0 2px,var(--lock-2) 2px 5px)}
+.seg.maintseg{background:repeating-linear-gradient(135deg,var(--maint) 0 3px,var(--maint-2) 3px 6px)}
 .tl .tick,.btl .tick{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.6)}
 .tl .past,.btl .past{position:absolute;top:0;bottom:0;left:0;background:var(--past);opacity:.9}
 .now{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
@@ -154,6 +159,9 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
 .tm{font:500 12.5px var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .nm{font-weight:600;font-size:14px;overflow-wrap:anywhere;min-width:0}
 .bk.lock .nm{font-weight:500}
+.bk.maint{background:var(--maint-2)}
+.bk.maint svg{width:14px;height:14px;flex:none;color:var(--maint)}
+.mt{font:500 10.5px var(--f-mono);letter-spacing:.05em;padding:2px 6px;border-radius:5px;background:var(--maint);color:var(--maint-ink);white-space:nowrap}
 .lk{font:500 10.5px var(--f-mono);letter-spacing:.05em;padding:1px 6px;border-radius:5px;border:1px solid var(--lock);color:var(--muted);white-space:nowrap}
 .you{font:500 10px var(--f-mono);letter-spacing:.06em;background:var(--pri);color:var(--pri-ink);padding:2px 5px;border-radius:5px}
 .cancel{margin-left:auto;flex:none;background:var(--surface);border:1px solid var(--line);color:var(--danger);font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px;min-height:34px}
@@ -267,6 +275,17 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
 .reclist .rl-when{font:500 12.5px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
 .reclist .rl-who{font-weight:600;overflow-wrap:anywhere}
 .reclist .pill{grid-row:span 2;align-self:center}
+.reclist .rl-note{grid-column:1;font-size:12.5px;color:var(--muted)}
+.klist{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.kitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.kitem:first-child{border-top:0}
+.kmain{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-weight:600}
+.kmeta{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.warnbox{display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--maint-2);border:1px solid var(--maint)}
+.warnbox ul,.notice ul{margin:0;padding-left:18px;font-size:14px;display:grid;gap:3px}
+.check{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;cursor:pointer}
+.check input{width:20px;height:20px;margin:0;accent-color:var(--pri)}
+.notice.cancelled{display:grid;gap:8px;justify-items:start;background:var(--maint-2)}
 
 .toast{position:fixed;z-index:60;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;padding:0 16px;pointer-events:none}
 .toast span{background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:14px;font-weight:500;box-shadow:0 6px 20px var(--shadow);max-width:460px}
@@ -313,6 +332,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
 <main class="wrap">
   <section id="view-home" class="view">
     <p id="setupNote" class="notice warn" hidden>Sistem kurulum aşamasında. Rezervasyonlar kısa süre içinde açılacak.</p>
+    <div id="cancelBox" class="notice cancelled" role="status" hidden></div>
     <p id="movedNote" class="notice" hidden></p>
     <div class="hero">
       <img id="uniLogo" class="uni" alt="Burdur Mehmet Akif Ersoy Üniversitesi logosu" width="68" height="68" hidden>
@@ -400,9 +420,10 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
   var AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
   var AY_K = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
   var NAME_RE = /^\p{L}[\p{L}'’\-]*(?: \p{L}[\p{L}'’\-]*)+$/u;
-  var MINE_KEY = "merkezlab.kodlar.v1", NAME_KEY = "merkezlab.adSoyad", ADM_KEY = "merkezlab.oturum";
+  var MINE_KEY = "merkezlab.kodlar.v1", NAME_KEY = "merkezlab.adSoyad", ADM_KEY = "merkezlab.oturum", NOTE_KEY = "merkezlab.iptalBildirim";
   var PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
   var REFRESH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>';
+  var BAN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M7.5 12h9"/></svg>';
   var LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 
@@ -474,12 +495,14 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
   var SESS = loadJSON(ADM_KEY, null) || {};
   var S = {
     today: t0, nowMin: 0, nowAt: Date.now(), serverTime: false, moved: false,
-    week: t0, items: [], loadedWeek: null, loading: true, err: false, lastSync: "",
-    view: "home", section: null,
+    week: t0, items: [], closures: [], loadedWeek: null, loading: true, err: false, lastSync: "",
+    view: "home", section: null, notices: loadJSON(NOTE_KEY, []),
     mine: loadJSON(MINE_KEY, {}), sheet: null, busy: false,
-    adm: { token: SESS.a || "", email: SESS.e || "", step: "email", pend: "", info: "", url: "", data: null, from: "", to: "", dev: "tum", st: "tum", loading: false, err: "" }
+    adm: { token: SESS.a || "", email: SESS.e || "", step: "email", pend: "", info: "", url: "", data: null, from: "", to: "", dev: "tum", st: "tum", loading: false, err: "",
+      tab: "dokum", kf: null, klist: null, kloading: false, kerr: "" }
   };
   if (!S.mine || typeof S.mine !== "object") S.mine = {};
+  if (!Array.isArray(S.notices)) S.notices = [];
   (function () { var d = new Date(); S.nowMin = d.getHours() * 60 + d.getMinutes(); })();
   function curMin() { return S.nowMin + Math.floor((Date.now() - S.nowAt) / 60000); }
   function isMine(it) { return Object.prototype.hasOwnProperty.call(S.mine, it.id); }
@@ -524,7 +547,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     return api("hafta", wk).then(function (res) {
       if (my !== weekReq) return;
       if (applyNow(res && res.simdi)) return;
-      S.items = (res && res.kayitlar) || []; S.loadedWeek = wk; S.loading = false; S.err = false;
+      S.items = (res && res.kayitlar) || []; S.closures = (res && res.kapatmalar) || []; S.loadedWeek = wk; S.loading = false; S.err = false;
       S.lastSync = res && res.simdi ? res.simdi.saat : "";
       setStatus(); render();
     }).catch(function () {
@@ -550,7 +573,17 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
   function byStart(a, b) { return dk(a.start) - dk(b.start); }
   function activeFor(ds, devId) { return S.items.filter(function (it) { return it.status === "aktif" && it.date === ds && it.device === devId; }).sort(byStart); }
   function locksFor(ds, devId) { return S.items.filter(function (it) { return it.status === "aktif" && it.date === ds && it.device !== devId && clash(devId, it.device); }).sort(byStart); }
-  function busyFor(ds, devId) { return activeFor(ds, devId).concat(locksFor(ds, devId)).sort(byStart); }
+  // the lab manager's maintenance / breakdown closures falling on this day for this device (whole-lab ones too)
+  function closuresFor(ds, devId) {
+    if (isClosed(ds)) return [];
+    return (S.closures || []).filter(function (c) { return (c.device === "hepsi" || c.device === devId) && c.from <= ds && ds <= c.to; })
+      .map(function (c) { return { kapali: true, id: "k" + c.id + ds, cid: c.id, device: c.device, date: ds, start: c.start, end: c.end, neden: c.neden, from: c.from, to: c.to, status: "aktif" }; })
+      .sort(byStart);
+  }
+  function nedenText(n) { return n === "Arıza" ? "Arıza nedeniyle kapalı" : n === "Bakım" ? "Bakım nedeniyle kapalı" : "Kapalı"; }
+  function isFullDay(c) { return dk(c.start) <= GB && dk(c.end) >= GE; }
+  function dayMonth(ds) { var d = s2d(ds); return d.getUTCDate() + " " + AY[d.getUTCMonth()]; }
+  function busyFor(ds, devId) { return activeFor(ds, devId).concat(locksFor(ds, devId), closuresFor(ds, devId)).sort(byStart); }
   function covering(it, t) { return dk(it.start) <= t && t < dk(it.end); }
   function lowBound(ds) { return ds === S.today ? Math.max(GB, Math.floor(curMin() / ADIM) * ADIM) : GB; }
   function freeWins(ds, devId) {
@@ -589,6 +622,10 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     box.replaceChildren(); box.classList.remove("wait"); box.classList.toggle("closed", isClosed(ds));
     var list = activeFor(ds, devId), cmap = colorMap(list);
     if (!isClosed(ds)) {
+      closuresFor(ds, devId).forEach(function (b) {
+        var s = Math.max(GB, dk(b.start)), e = Math.min(GE, dk(b.end)); if (e <= s) return;
+        var sg = el("span", "seg maintseg"); span(sg, s, e); box.append(sg);
+      });
       locksFor(ds, devId).forEach(function (b) {
         var s = Math.max(GB, dk(b.start)), e = Math.min(GE, dk(b.end)); if (e <= s) return;
         var sg = el("span", "seg lockseg"); span(sg, s, e); box.append(sg);
@@ -610,7 +647,8 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
   function legendFor(devId) {
     var box = $("legend"); box.replaceChildren();
     var items = [["l-free", "Boş"], ["l-busy", "Dolu (her kişi bir renk)"]];
-    if (hasLinks(devId)) items.push(["l-lock", covers(DEV[devId], "*") || DEV[devId].kapatir ? "Başka cihaz kullanımda" : "Hücre kültürü nedeniyle kapalı"]);
+    if (hasLinks(devId)) items.push(["l-lock", DEV[devId].kapatir ? "Başka cihaz kullanımda" : "Hücre kültürü nedeniyle kapalı"]);
+    if (S.loadedWeek === S.week && [0, 1, 2, 3, 4, 5, 6].some(function (i) { return closuresFor(addD(S.week, i), devId).length; })) items.push(["l-maint", "Bakım / arıza nedeniyle kapalı"]);
     items.forEach(function (x) { var s = el("span"); s.append(el("i", x[0]), document.createTextNode(x[1])); box.append(s); });
   }
   function lockName(devId) {
@@ -669,6 +707,13 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     li.title = covers(o, devId) ? o.ad + " rezervasyonu nedeniyle bu saatlerde " + lowFirst(DEV[devId] ? DEV[devId].ad : devId) + " kullanılamaz" : o.ad + " bu saatlerde kullanımda";
     return li;
   }
+  function closureLine(it) {
+    var li = el("li", "bk maint");
+    li.append(svgEl(BAN), el("span", "tm", isFullDay(it) ? "Tüm gün" : timeText(it)), el("span", "mt", upTR(it.neden === "Diğer" ? "Kapalı" : it.neden)),
+      el("span", "nm", it.device === "hepsi" ? "Laboratuvar kapalı" : "Cihaz kapalı"));
+    li.title = nedenText(it.neden);
+    return li;
+  }
   function devBlock(ds, dev, past, isToday, ready) {
     var box = el("div", "dev");
     var top = el("div", "dev-top"), sum = el("span", "dsum");
@@ -676,13 +721,14 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     top.append(sum, el("span", "tl-sp"));
     box.append(top, tl);
     if (!ready) { sum.textContent = SETUP ? "—" : S.err ? "Yüklenemedi" : "Yükleniyor…"; return box; }
-    var list = activeFor(ds, dev.id), locks = locksFor(ds, dev.id);
+    var list = activeFor(ds, dev.id), locks = locksFor(ds, dev.id), kap = closuresFor(ds, dev.id);
     var cmap = drawBar(tl, ds, dev.id, { now: true });
-    var wins = freeWins(ds, dev.id), free = freeMinutes(wins);
+    var wins = freeWins(ds, dev.id), free = freeMinutes(wins), fullKap = kap.filter(isFullDay)[0];
     if (isClosed(ds)) sum.textContent = "Laboratuvar kapalı";
+    else if (fullKap) sum.textContent = nedenText(fullKap.neden);
     else if (past) sum.textContent = list.length ? list.length + " rezervasyon" : "Kayıt yok";
-    else if (!wins.length) sum.textContent = isToday && !list.length && !locks.length ? "Bugün için saat kalmadı" : "Boş saat yok";
-    else if (!list.length && !locks.length && free === GE - GB) sum.textContent = "Tamamen boş";
+    else if (!wins.length) sum.textContent = isToday && !list.length && !locks.length && !kap.length ? "Bugün için saat kalmadı" : "Boş saat yok";
+    else if (!list.length && !locks.length && !kap.length && free === GE - GB) sum.textContent = "Tamamen boş";
     else sum.textContent = hoursText(free) + " boş";
     if (!past && wins.length) {
       var add = el("button", "add"); add.type = "button";
@@ -691,9 +737,9 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
       add.addEventListener("click", function () { openBook(ds, dev.id); });
       top.append(add);
     }
-    if (list.length || locks.length) {
+    if (list.length || locks.length || kap.length) {
       var ul = el("ul", "bks");
-      list.concat(locks).sort(byStart).forEach(function (it) { ul.append(it.device === dev.id ? bookingLine(it, colorOf(cmap, it)) : lockLine(it, dev.id)); });
+      list.concat(locks, kap).sort(byStart).forEach(function (it) { ul.append(it.kapali ? closureLine(it) : it.device === dev.id ? bookingLine(it, colorOf(cmap, it)) : lockLine(it, dev.id)); });
       box.append(ul);
     }
     return box;
@@ -705,6 +751,11 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     if (isClosed(ds)) return ["off", "Bugün laboratuvar kapalı"];
     if (now < GB) return ["off", "Laboratuvar " + ek(CFG.basla, "de") + " açılır"];
     if (now >= GE) return ["off", "Bugün için kapandı · yarın " + ek(CFG.basla, "de") + " açılır"];
+    var cl = closuresFor(ds, devId).filter(function (c) { return covering(c, now); })[0];
+    if (cl) {
+      var until = dk(cl.end) < GE ? ek(cl.end, "e") + " kadar" : cl.to === ds ? "gün sonuna kadar" : dayMonth(cl.to) + " dahil";
+      return ["maint", (cl.neden === "Bakım" ? "Bakımda" : nedenText(cl.neden)) + " · " + until];
+    }
     var own = activeFor(ds, devId).filter(function (it) { return covering(it, now); })[0];
     if (own) return ["busy", "Kullanımda · " + own.name + " · " + ek(own.end, "e") + " kadar"];
     var lk = locksFor(ds, devId).filter(function (it) { return covering(it, now); })[0];
@@ -775,8 +826,42 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     });
     box.append(ul, el("p", "hint", "Bu telefonda yapılan, önümüzdeki 7 gündeki rezervasyonlarınız."));
   }
+  function renderNotices() {
+    var box = $("cancelBox"), list = S.notices || [];
+    box.replaceChildren(); box.hidden = !list.length;
+    if (!list.length) return;
+    box.append(el("b", null, list.length > 1 ? "Rezervasyonlarınız iptal edildi" : "Rezervasyonunuz iptal edildi"));
+    var ul = el("ul");
+    list.forEach(function (k) { ul.append(el("li", null, devOf(k.device).ad + " · " + midDate(k.date) + " · " + timeText(k) + ". " + k.note + ".")); });
+    var b = btn("ghost sm", "Tamam");
+    b.addEventListener("click", function () { S.notices = []; saveJSON(NOTE_KEY, []); renderNotices(); });
+    box.append(ul, b);
+  }
+  // bookings made on this phone: forget the finished ones, and tell the owner when the lab manager cancelled one
+  var mineChecked = 0;
+  function checkMine() {
+    var ids = Object.keys(S.mine);
+    if (SETUP || !ids.length || Date.now() - mineChecked < 60000) return;
+    mineChecked = Date.now();
+    api("rezervasyonlarim", ids.map(function (id) { return [id, S.mine[id]]; })).then(function (res) {
+      if (!res || !res.ok) return;
+      var drop = [], fresh = [];
+      (res.kayitlar || []).forEach(function (k) {
+        if (k.yok || k.eski) { drop.push(k); return; }
+        if (k.status === "iptal") { drop.push(k); if (/sorumlusu/.test(k.note || "")) fresh.push(k); return; }
+        if (k.date < S.today || (k.date === S.today && dk(k.end) <= curMin())) drop.push(k);
+      });
+      if (drop.length) forget(drop);
+      if (fresh.length) {
+        S.notices = S.notices.filter(function (n) { return !fresh.some(function (f) { return f.id === n.id; }); }).concat(fresh);
+        saveJSON(NOTE_KEY, S.notices); renderNotices();
+        if (S.view !== "home") toast("Bir rezervasyonunuz laboratuvar sorumlusu tarafından iptal edildi.");
+      }
+      if (drop.length || fresh.length) render();
+    }).catch(function () {});
+  }
   function render() {
-    if (S.view === "home") { renderHome(); renderMine(); }
+    if (S.view === "home") { renderHome(); renderMine(); renderNotices(); }
     else if (S.view === "takvim") renderWeek();
     else if (S.view === "sorumlu") renderAdmin();
   }
@@ -838,6 +923,8 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
         ? "Hücre kültürü süresince laboratuvardaki diğer cihazlar başka kimseye verilmez. Bu yüzden yalnızca hiçbir cihazın rezerve olmadığı saatler seçilebilir."
         : "Taralı saatlerde " + lockName(dev.id) + " rezervasyonu olduğu için " + lowFirst(dev.ad) + " kullanılamaz."));
     }
+    var kp = closuresFor(sh.ds, dev.id);
+    if (kp.length) p.append(el("p", "lockinfo", "Turuncu taralı saatlerde " + (kp.some(function (c) { return c.device === "hepsi"; }) ? "laboratuvar" : lowFirst(dev.ad)) + " bakım ya da arıza nedeniyle kapalı."));
     B.presets = el("div", "presets"); p.append(B.presets);
     var times = el("div", "times");
     var s1 = fieldSel("Başlangıç", "selStart"), s2 = fieldSel("Bitiş", "selEnd");
@@ -1091,6 +1178,10 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     });
   }
   function durMin(it) { return Math.max(0, dk(it.end) - dk(it.start)); }
+  function admClosures() {
+    var a = S.adm; if (!a.data) return [];
+    return (a.data.kapatmalar || []).filter(function (k) { return a.dev === "tum" || k.device === a.dev || k.device === "hepsi"; });
+  }
   function summarize(rows) {
     var byDev = {}, byPerson = {}, valid = 0, mins = 0, cancelled = 0;
     DEVICES.forEach(function (d) { byDev[d.id] = { ad: d.ad, n: 0, m: 0, ip: 0 }; });
@@ -1112,14 +1203,163 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
   function saveSess() { var a = S.adm; saveJSON(ADM_KEY, a.token ? { a: a.token, e: a.email } : null); }
   function logout(msg) {
     var a = S.adm, t = a.token;
-    a.token = ""; a.email = ""; a.data = null; a.step = "email"; a.info = ""; saveSess();
+    a.token = ""; a.email = ""; a.data = null; a.klist = null; a.kf = null; a.tab = "dokum"; a.step = "email"; a.info = ""; saveSess();
     if (t && !msg) api("sorumluCikis", t).catch(function () {});
     renderAdmin(); if (msg) toast(msg);
   }
   function renderAdmin() {
     var v = $("view-sorumlu"); v.replaceChildren();
     if (!S.adm.token) { v.append(adminLogin()); return; }
-    v.append(adminRange(), adminResult());
+    v.append(adminBar());
+    if (S.adm.tab === "kapat") v.append(closureForm(), closureList());
+    else v.append(adminRange(), adminResult());
+  }
+  function adminBar() {
+    var a = S.adm, box = el("div", "view"), top = el("div", "card-h");
+    var out = el("button", "linkbtn", "Çıkış yap"); out.type = "button"; out.addEventListener("click", function () { logout(); });
+    top.append(el("p", "hint", "Giriş: " + (a.email || "")), out);
+    box.append(top, chipRow([["dokum", "Kayıt dökümü"], ["kapat", "Bakım / arıza kapatma"]], a.tab, function (k) { a.tab = k; renderAdmin(); adminLoad(); }));
+    return box;
+  }
+  // what the open tab needs from the server
+  function adminLoad() {
+    var a = S.adm; if (!a.token) return;
+    if (a.tab === "kapat") { if (!a.klist && !a.kloading) fetchClosures(); return; }
+    if (!a.data && !a.loading) { if (!a.from) { var pr = rangePresets()[0]; a.from = pr[1]; a.to = pr[2]; } fetchDokum(); }
+  }
+  function kfDefaults() { return { device: "hepsi", neden: "Bakım", from: S.today, to: S.today, allDay: true, start: GB, end: Math.min(GB + 120, GE), note: "", pending: null }; }
+  function closureForm() {
+    var a = S.adm, f = a.kf || (a.kf = kfDefaults()), c = el("div", "card");
+    c.append(el("h2", null, "Saatleri kapat"), el("p", "muted", "Bakım ya da arıza için bir cihazı veya tüm laboratuvarı kapatın. Kapalı saatler takvimde herkese turuncu taralı görünür ve o saatlere rezervasyon yapılamaz."));
+    var fd = el("div", "field");
+    fd.append(el("span", "lbl", "Ne kapatılacak?"), chipRow([["hepsi", "Tüm laboratuvar"]].concat(DEVICES.map(function (d) { return [d.id, d.ad]; })), f.device, function (k) { f.device = k; f.pending = null; renderAdmin(); }));
+    var fn = el("div", "field");
+    fn.append(el("span", "lbl", "Neden"), chipRow([["Bakım", "Bakım"], ["Arıza", "Arıza"], ["Diğer", "Diğer"]], f.neden, function (k) { f.neden = k; f.pending = null; renderAdmin(); }));
+    c.append(fd, fn);
+    var dates = el("div", "times");
+    [["kFrom", "İlk gün", "from"], ["kTo", "Son gün", "to"]].forEach(function (x) {
+      var w = el("div", "field"), l = el("label", null, x[1]); l.htmlFor = x[0];
+      var inp = el("input"); inp.id = x[0]; inp.type = "date"; inp.value = f[x[2]]; inp.min = S.today;
+      inp.addEventListener("change", function () {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(inp.value)) return;
+        f[x[2]] = inp.value;
+        if (f.to < f.from) { if (x[2] === "from") f.to = f.from; else f.from = f.to; }
+        f.pending = null; renderAdmin();
+      });
+      w.append(l, inp); dates.append(w);
+    });
+    c.append(dates);
+    var ck = el("label", "check"), cb = el("input"); cb.type = "checkbox"; cb.id = "kAllDay"; cb.checked = f.allDay;
+    ck.append(cb, document.createTextNode("Tüm gün (" + CFG.basla + "–" + CFG.bitis + ")"));
+    cb.addEventListener("change", function () { f.allDay = cb.checked; f.pending = null; renderAdmin(); });
+    c.append(ck);
+    if (!f.allDay) {
+      var times = el("div", "times"), s1 = fieldSel("Başlangıç", "kStart"), s2 = fieldSel("Bitiş", "kEnd");
+      if (f.end <= f.start) f.end = Math.min(f.start + 120, GE);
+      fillSel(s1.s, GB, GE - ADIM, f.start); fillSel(s2.s, f.start + ADIM, GE, f.end);
+      s1.s.addEventListener("change", function () { f.start = Number(s1.s.value); if (f.end <= f.start) f.end = Math.min(f.start + 120, GE); f.pending = null; renderAdmin(); });
+      s2.s.addEventListener("change", function () { f.end = Number(s2.s.value); f.pending = null; renderAdmin(); });
+      times.append(s1.f, s2.f); c.append(times);
+      if (f.from !== f.to) c.append(el("p", "hint", "Bu saatler aralıktaki her gün için kapatılır."));
+    }
+    var fnote = el("div", "field"), ln = el("label", null, "Açıklama (isteğe bağlı)"); ln.htmlFor = "kNote";
+    var ni = el("input"); ni.id = "kNote"; ni.type = "text"; ni.maxLength = 200; ni.value = f.note; ni.placeholder = "Örn. yıllık kalibrasyon, servis bekleniyor";
+    ni.addEventListener("input", function () { f.note = ni.value; });
+    fnote.append(ln, ni, el("p", "hint", "Açıklamayı yalnızca sorumlular görür; takvimde yalnızca neden (Bakım / Arıza) görünür."));
+    c.append(fnote);
+    var er = errBox(); c.append(er);
+    var send = function (confirm, b) {
+      if (S.busy) return;
+      var label = b.textContent;
+      S.busy = true; b.disabled = true; b.textContent = "Kaydediliyor…"; showErr(er, "");
+      var payload = { device: f.device, neden: f.neden, from: f.from, to: f.to, start: f.allDay ? null : hm(f.start), end: f.allDay ? null : hm(f.end), note: f.note };
+      api("kapatmaEkle", a.token, payload, confirm).then(function (res) {
+        S.busy = false; b.disabled = false; b.textContent = label;
+        if (res && res.oturumYok) { logout("Oturumun süresi doldu; yeniden giriş yapın."); return; }
+        if (res && res.onayGerekli) { f.pending = res.etkilenen || []; renderAdmin(); return; }
+        if (!res || !res.ok) { showErr(er, (res && res.mesaj) || "Kapatılamadı."); return; }
+        a.kf = kfDefaults(); a.data = null;
+        toast(res.iptal ? "Saatler kapatıldı; " + res.iptal + " rezervasyon iptal edildi." : "Saatler kapatıldı.");
+        fetchClosures(); loadWeek(true);
+      }).catch(function (e) { S.busy = false; b.disabled = false; b.textContent = label; showErr(er, errText(e)); });
+    };
+    if (f.pending && f.pending.length) {
+      var wb = el("div", "warnbox"), ul = el("ul");
+      wb.append(el("b", null, "Bu saatlerde " + f.pending.length + " rezervasyon var"),
+        el("p", "ptext", "Kapatırsanız aşağıdaki rezervasyonlar iptal edilir. Kişilere haber vermeniz önerilir; uygulamayı açtıklarında iptal bildirimini de görürler."));
+      f.pending.forEach(function (it) { ul.append(el("li", null, midDate(it.date) + " · " + timeText(it) + " · " + devOf(it.device).ad + " · " + it.name)); });
+      var no = btn("ghost", "Vazgeç"), yes = btn("danger", "Rezervasyonları iptal et ve kapat"), wa = el("div", "actions");
+      no.addEventListener("click", function () { f.pending = null; renderAdmin(); });
+      yes.addEventListener("click", function () { send(true, yes); });
+      wa.append(no, yes); wb.append(ul, wa); c.append(wb);
+    } else {
+      var act = el("div", "actions"), go = btn("primary", "Saatleri kapat");
+      go.addEventListener("click", function () { send(false, go); });
+      act.append(go); c.append(act);
+    }
+    return c;
+  }
+  function closureText(k) {
+    var days = k.from === k.to ? midDate(k.from) : dayMonth(k.from) + " – " + dayMonth(k.to);
+    return days + " · " + (isFullDay(k) ? "tüm gün" : timeText(k) + (k.from !== k.to ? " (her gün)" : ""));
+  }
+  function closureList() {
+    var a = S.adm, c = el("div", "card");
+    c.append(el("h2", null, "Geçerli ve yaklaşan kapatmalar"));
+    if (a.kloading && !a.klist) { c.append(el("p", "muted", "Yükleniyor…")); return c; }
+    if (a.kerr) { var e = errBox(); showErr(e, a.kerr); c.append(e); return c; }
+    var list = a.klist || [];
+    if (!list.length) { c.append(el("p", "muted", "Şu an kapalı saat yok.")); return c; }
+    var ul = el("ul", "klist");
+    list.forEach(function (k) {
+      var li = el("li", "kitem"), left = el("div"), main = el("div", "kmain");
+      left.style.display = "grid"; left.style.gap = "3px";
+      main.append(el("span", "mt", upTR(k.neden === "Diğer" ? "Kapalı" : k.neden)), el("span", null, k.deviceName || devOf(k.device).ad));
+      left.append(main, el("div", "kmeta", closureText(k) + (k.note ? " · " + k.note : "") + " · Ekleyen: " + (k.by || "—") + (k.cancelledCount ? " · " + k.cancelledCount + " rezervasyon iptal edildi" : "")));
+      var rm = el("button", "cancel", "Kaldır"); rm.type = "button";
+      rm.setAttribute("aria-label", (k.deviceName || "") + " " + closureText(k) + " kapatmasını kaldır");
+      rm.addEventListener("click", function () { openRemoveClosure(k); });
+      li.append(left, rm); ul.append(li);
+    });
+    c.append(ul, el("p", "hint", "Kaldırılan ve süresi geçen kapatmalar silinmez; Kayıt dökümünün Excel ve PDF'inde yer alır."));
+    return c;
+  }
+  var kReq = 0;
+  function fetchClosures() {
+    var a = S.adm, my = ++kReq;
+    if (!a.token) return;
+    a.kloading = true; a.kerr = ""; if (S.view === "sorumlu") renderAdmin();
+    api("kapatmaListe", a.token).then(function (res) {
+      if (my !== kReq) return;
+      a.kloading = false;
+      if (res && res.oturumYok) { logout("Oturumun süresi doldu; yeniden giriş yapın."); return; }
+      if (!res || !res.ok) { a.kerr = (res && res.mesaj) || "Kapatmalar alınamadı."; if (S.view === "sorumlu") renderAdmin(); return; }
+      a.klist = res.kapatmalar || []; if (S.view === "sorumlu") renderAdmin();
+    }).catch(function (e) { if (my !== kReq) return; a.kloading = false; a.kerr = errText(e); if (S.view === "sorumlu") renderAdmin(); });
+  }
+  function openRemoveClosure(k) {
+    S.sheet = { kind: "kaldir" };
+    openSheet(function (p) {
+      head(p, (k.deviceName || devOf(k.device).ad) + " · " + k.neden, "Kapatmayı kaldır");
+      p.append(el("p", "ptext", closureText(k) + " kapatması kaldırılacak ve bu saatler yeniden rezervasyona açılacak. Kayıt silinmez; dökümde “Kaldırıldı” olarak görünür. Kapatırken iptal edilen rezervasyonlar geri gelmez."));
+      var er = errBox(); p.append(er);
+      var act = el("div", "actions"), no = btn("ghost", "Vazgeç"), ok = btn("danger", "Kapatmayı kaldır");
+      no.addEventListener("click", closeSheet);
+      ok.addEventListener("click", function () {
+        if (S.busy) return;
+        S.busy = true; ok.disabled = true; ok.textContent = "Kaldırılıyor…"; showErr(er, "");
+        api("kapatmaKaldir", S.adm.token, k.id).then(function (res) {
+          S.busy = false; ok.disabled = false; ok.textContent = "Kapatmayı kaldır";
+          if (res && res.oturumYok) { closeSheet(); logout("Oturumun süresi doldu; yeniden giriş yapın."); return; }
+          if (!res || !res.ok) { showErr(er, (res && res.mesaj) || "Kaldırılamadı."); return; }
+          closeSheet(); S.adm.data = null;
+          toast("Kapatma kaldırıldı; saatler yeniden rezervasyona açık.");
+          fetchClosures(); loadWeek(true);
+        }).catch(function (e) { S.busy = false; ok.disabled = false; ok.textContent = "Kapatmayı kaldır"; showErr(er, errText(e)); });
+      });
+      act.append(no, ok); p.append(act);
+      setTimeout(function () { try { ok.focus(); } catch (e) {} }, 60);
+    });
   }
   function adminLogin() {
     var a = S.adm, c = el("div", "card");
@@ -1190,10 +1430,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
   }
   function adminRange() {
     var a = S.adm, c = el("div", "card");
-    var h = el("div", "card-h"), out = el("button", "linkbtn", "Çıkış yap");
-    out.type = "button"; out.addEventListener("click", function () { logout(); });
-    h.append(el("h2", null, "Kayıt dökümü"), out); c.append(h);
-    if (a.email) c.append(el("p", "hint", "Giriş: " + a.email));
+    c.append(el("h2", null, "Kayıt dökümü"));
     var pr = rangePresets();
     c.append(chipRow(pr.map(function (x) { return [x[1] + "|" + x[2], x[0]]; }), a.from + "|" + a.to, function (k) { var p = k.split("|"); a.from = p[0]; a.to = p[1]; renderAdmin(); fetchDokum(); }));
     var times = el("div", "times");
@@ -1244,6 +1481,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
       li.append(el("span", "rl-when", trDate(it.date) + " · " + timeText(it) + " · " + devOf(it.device).ad),
         el("span", "pill " + (it.status === "iptal" ? "iptal" : "aktif"), it.status === "iptal" ? "İptal" : "Geçerli"),
         el("span", "rl-who", it.name));
+      if (it.note && it.status === "iptal") li.append(el("span", "rl-note", it.note));
       rl.append(li);
     });
     c.append(rl);
@@ -1296,9 +1534,19 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     var t2 = rpTable(["#", "Tarih", "Gün", "Cihaz", "Saat", "Süre", "Ad Soyad", "Durum", "Kayıt zamanı", "İptal zamanı"], [0, 5]);
     rows.forEach(function (it, i) {
       t2.add([String(i + 1), trDate(it.date), GUN[dow(it.date)], devOf(it.device).ad, timeText(it), num1(durMin(it) / 60), it.name,
-        it.status === "iptal" ? "İptal edildi" : "Geçerli", stampTR(it.created), stampTR(it.cancelled)]);
+        it.status === "iptal" ? "İptal edildi" + (it.note ? " (" + it.note + ")" : "") : "Geçerli", stampTR(it.created), stampTR(it.cancelled)]);
     });
     rp.append(t2.t);
+    var ks = admClosures();
+    if (ks.length) {
+      rp.append(el("h2", null, "Bakım / arıza kapatmaları (" + ks.length + ")"));
+      var t3 = rpTable(["Cihaz", "Tarih", "Saat", "Neden", "Açıklama", "Durum", "Ekleyen", "İptal edilen rez."], [7]);
+      ks.forEach(function (k) {
+        t3.add([k.deviceName || devOf(k.device).ad, k.from === k.to ? trDate(k.from) : trDate(k.from) + " – " + trDate(k.to), isFullDay(k) ? "Tüm gün" : timeText(k), k.neden, k.note || "",
+          k.status === "aktif" ? "Aktif" : "Kaldırıldı " + stampTR(k.removed), k.by || "", String(k.cancelledCount || 0)]);
+      });
+      rp.append(t3.t);
+    }
     var sign = el("div", "rp-sign"), s1 = el("div"), s2 = el("div");
     s1.append(document.createTextNode("Düzenleyen:"), el("span")); s2.append(document.createTextNode("İmza:"), el("span"));
     sign.append(s1, s2); rp.append(sign);
@@ -1381,13 +1629,18 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     o.push([{ v: "Toplam", s: 7 }, { v: sm.valid, s: 7 }, { v: Math.round(sm.mins / 6) / 10, s: 4 }, { v: sm.cancelled, s: 7 }], []);
     o.push([H("Ad Soyad"), H("Geçerli rezervasyon"), H("Toplam saat"), H("Cihazlar")]);
     sm.people.forEach(function (p) { o.push([p.ad, p.n, { v: Math.round(p.m / 6) / 10, s: 4 }, Object.keys(p.devs).join(", ")]); });
-    var d = [[H("Sıra"), H("Tarih"), H("Gün"), H("Cihaz"), H("Başlangıç"), H("Bitiş"), H("Süre (saat)"), H("Ad Soyad"), H("Durum"), H("Kayıt zamanı"), H("İptal zamanı"), H("Kayıt No")]];
+    var d = [[H("Sıra"), H("Tarih"), H("Gün"), H("Cihaz"), H("Başlangıç"), H("Bitiş"), H("Süre (saat)"), H("Ad Soyad"), H("Durum"), H("Kayıt zamanı"), H("İptal zamanı"), H("Not"), H("Kayıt No")]];
     rows.forEach(function (it, i) {
       d.push([i + 1, { v: xDate(it.date), s: 2 }, GUN[dow(it.date)], devOf(it.device).ad, { v: xTime(it.start), s: 3 }, { v: xTime(it.end), s: 3 },
         { v: Math.round(durMin(it) / 6) / 10, s: 4 }, it.name, it.status === "iptal" ? "İptal edildi" : "Geçerli",
-        it.created ? { v: xStamp(it.created), s: 5 } : "", it.cancelled ? { v: xStamp(it.cancelled), s: 5 } : "", it.id]);
+        it.created ? { v: xStamp(it.created), s: 5 } : "", it.cancelled ? { v: xStamp(it.cancelled), s: 5 } : "", it.note || "", it.id]);
     });
-    var dRef = "A1:L" + d.length;
+    var dRef = "A1:M" + d.length;
+    var k3 = [[H("Kayıt No"), H("Cihaz"), H("İlk gün"), H("Son gün"), H("Başlangıç"), H("Bitiş"), H("Neden"), H("Açıklama"), H("Durum"), H("Ekleyen"), H("Eklenme zamanı"), H("Kaldıran"), H("Kaldırılma zamanı"), H("İptal edilen rezervasyon")]];
+    admClosures().forEach(function (k) {
+      k3.push([k.id, k.deviceName || devOf(k.device).ad, { v: xDate(k.from), s: 2 }, { v: xDate(k.to), s: 2 }, { v: xTime(k.start), s: 3 }, { v: xTime(k.end), s: 3 }, k.neden, k.note || "",
+        k.status === "aktif" ? "Aktif" : "Kaldırıldı", k.by || "", k.created ? { v: xStamp(k.created), s: 5 } : "", k.removedBy || "", k.removed ? { v: xStamp(k.removed), s: 5 } : "", k.cancelledCount || 0]);
+    });
     var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
       '<numFmts count="4"><numFmt numFmtId="164" formatCode="dd.mm.yyyy"/><numFmt numFmtId="165" formatCode="hh:mm"/><numFmt numFmtId="166" formatCode="0.0"/><numFmt numFmtId="167" formatCode="dd.mm.yyyy hh:mm"/></numFmts>' +
       '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts>' +
@@ -1404,13 +1657,14 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
       '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>' +
       '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
     var files = [
-      { name: "[Content_Types].xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+      { name: "[Content_Types].xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
       { name: "_rels/.rels", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
-      { name: "xl/workbook.xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Özet" sheetId="1" r:id="rId1"/><sheet name="Döküm" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">\'Döküm\'!$A$1:$L$' + d.length + '</definedName></definedNames></workbook>' },
-      { name: "xl/_rels/workbook.xml.rels", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+      { name: "xl/workbook.xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Özet" sheetId="1" r:id="rId1"/><sheet name="Döküm" sheetId="2" r:id="rId2"/><sheet name="Kapatmalar" sheetId="3" r:id="rId4"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">\'Döküm\'!$A$1:$M$' + d.length + '</definedName></definedNames></workbook>' },
+      { name: "xl/_rels/workbook.xml.rels", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/></Relationships>' },
       { name: "xl/styles.xml", data: styles },
       { name: "xl/worksheets/sheet1.xml", data: sheetXml(o, { widths: [30, 20, 14, 34] }) },
-      { name: "xl/worksheets/sheet2.xml", data: sheetXml(d, { freeze: 1, filter: dRef, widths: [7, 12, 11, 20, 10, 9, 11, 26, 13, 17, 17, 10] }) }
+      { name: "xl/worksheets/sheet2.xml", data: sheetXml(d, { freeze: 1, filter: dRef, widths: [7, 12, 11, 20, 10, 9, 11, 26, 13, 17, 17, 40, 10] }) },
+      { name: "xl/worksheets/sheet3.xml", data: sheetXml(k3, { freeze: 1, widths: [10, 20, 12, 12, 10, 9, 9, 34, 11, 28, 17, 28, 17, 12] }) }
     ];
     return zipStore(files);
   }
@@ -1586,10 +1840,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     S.section = null;
     if (push !== false) { try { history.pushState({ s: "sorumlu", fromHome: true }, "", "#sorumlu"); } catch (e) {} }
     setView("sorumlu");
-    if (S.adm.token && !S.adm.data && !S.adm.loading) {
-      if (!S.adm.from) { var pr = rangePresets()[0]; S.adm.from = pr[1]; S.adm.to = pr[2]; }
-      fetchDokum();
-    }
+    adminLoad();
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function goHome(push) {
@@ -1608,7 +1859,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     if (history.state && history.state.fromHome) { try { history.back(); return; } catch (e) {} }
     goHome();
   });
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && !S.busy && !SETUP) loadWeek(true); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && !S.busy && !SETUP) { loadWeek(true); checkMine(); } });
   setInterval(function () { if (!document.hidden && !S.busy && !SETUP && S.view !== "sorumlu" && $("sheet").hidden) loadWeek(true); }, 30000);
   // the home page's "right now" lines move with the clock even between refreshes
   setInterval(function () { if (!document.hidden && S.view === "home" && $("sheet").hidden) { renderHome(); renderMine(); } }, 60000);
@@ -1623,7 +1874,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
   $("setupNote").hidden = !SETUP;
   setStatus();
   route();
-  if (!SETUP) loadWeek(false); else { S.loading = false; render(); }
+  if (!SETUP) { loadWeek(false); checkMine(); } else { S.loading = false; render(); }
 })();
 </script>
 </body>
