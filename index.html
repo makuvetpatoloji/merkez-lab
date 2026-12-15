@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <title>Merkez Laboratuvarı ve Hücre Kültürü Rezervasyonu</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Burdur Mehmet Akif Ersoy Üniversitesi Merkez Laboratuvarı ve Hücre Kültürü cihaz rezervasyonu: mikroskop, santrifüj, biyogüvenlik kabini, hücre kültürü ve etüv">
+<meta name="description" content="Burdur Mehmet Akif Ersoy Üniversitesi Merkez Laboratuvarı ve Hücre Kültürü cihaz rezervasyonu: mikroskop, santrifüj, biyogüvenlik kabini, hücre kültürü ve etüvler">
 <meta name="theme-color" content="#EEF3F3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B1B1E" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -469,7 +469,8 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
       { id: "santrifuj", ad: "Santrifüj", etiket: "SANTRİFÜJ", kapatir: null, bosOlmali: null, ortak: false },
       { id: "kabin", ad: "Biyogüvenlik kabini", etiket: "KABİN", kapatir: null, bosOlmali: null, ortak: false },
       { id: "hucre", ad: "Hücre kültürü", etiket: "HÜCRE KÜLTÜRÜ", kapatir: "hepsi", bosOlmali: ["kabin"], ortak: false },
-      { id: "etuv", ad: "Etüv", etiket: "ETÜV", kapatir: null, bosOlmali: null, ortak: true }
+      { id: "etuv", ad: "Etüv 1", etiket: "ETÜV 1", kapatir: null, bosOlmali: null, ortak: true },
+      { id: "etuv2", ad: "Etüv 2", etiket: "ETÜV 2", kapatir: null, bosOlmali: null, ortak: true }
     ],
     basla: "09:00", bitis: "21:00", adim: 30, kapaliGunler: [], uygulamaAdresi: "https://makuvetpatoloji.github.io/merkez-lab/"
   };
@@ -492,6 +493,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     etuv: { img: "cihaz-etuv.jpg", svg:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="4.5" width="34" height="35" rx="3.5"/><path d="M7 12.5h34"/><path d="M11.5 8.5h9" stroke-width="2.2"/><circle cx="35" cy="8.5" r="1.7" fill="var(--acc)" stroke="none"/><rect x="11.5" y="16.5" width="25" height="18" rx="2" fill="var(--surface)"/><path d="M14.5 23h19M14.5 28.5h19" stroke-width="1.9" opacity=".55"/><path d="M33.5 18.5v14" stroke-width="2.2"/><path d="M12 39.5v4M36 39.5v4"/></svg>' },
     hucre: { img: "cihaz-hucre.jpg", svg:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6.5h29l4 4v20a2.5 2.5 0 0 1-2.5 2.5H8.5A2.5 2.5 0 0 1 6 30.5V9a2.5 2.5 0 0 1 2.5-2.5z" fill="var(--surface)"/><g stroke="none"><circle cx="13" cy="13.5" r="3" fill="var(--acc)"/><circle cx="21" cy="13.5" r="3" fill="var(--acc)"/><circle cx="29" cy="13.5" r="3" fill="var(--acc)" opacity=".55"/><circle cx="37" cy="13.5" r="3" fill="currentColor" opacity=".25"/><circle cx="13" cy="21.5" r="3" fill="var(--acc)"/><circle cx="21" cy="21.5" r="3" fill="var(--acc)" opacity=".55"/><circle cx="29" cy="21.5" r="3" fill="currentColor" opacity=".25"/><circle cx="37" cy="21.5" r="3" fill="currentColor" opacity=".25"/></g><ellipse cx="30" cy="39" rx="13" ry="5" fill="var(--surface)"/><path d="M19 37.6c3.4 1.7 18.6 1.7 22 0" stroke-width="1.6" opacity=".6"/><circle cx="26" cy="38.6" r="1.1" fill="var(--acc)" stroke="none"/><circle cx="31.5" cy="39.4" r="1.1" fill="var(--acc)" stroke="none"/><circle cx="35" cy="38.2" r="1.1" fill="var(--acc)" stroke="none"/></svg>' }
   };
+  ART.etuv2 = ART.etuv;
 
   var GUN = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
   var GUN_K = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
@@ -549,6 +551,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
   function fmtCode(c) { c = String(c || ""); return c.length === 8 ? c.slice(0, 4) + "-" + c.slice(4) : c; }
   function cleanCode(c) { return upTR(String(c || "")).replace(/[^A-Z0-9]/g, ""); }
   function devOf(id) { return DEV[id] || { id: id, ad: id, etiket: upTR(String(id)).slice(0, 8) }; }
+  function devName(id, saved) { return DEV[id] ? DEV[id].ad : (saved || String(id)); }
   function hoursText(min) { var h = Math.round(min / 6) / 10; return String(h).replace(".", ",") + " saat"; }
   function num1(x) { return String(Math.round(x * 10) / 10).replace(".", ","); }
   // Turkish case endings for a clock time, by how it is read aloud ("14:00'e", "16:00'ya", "13:00'te")
@@ -1817,10 +1820,10 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     list.forEach(function (k) {
       var li = el("li", "kitem"), left = el("div"), main = el("div", "kmain");
       left.style.display = "grid"; left.style.gap = "3px";
-      main.append(reasonChip(k.neden), el("span", null, k.deviceName || devOf(k.device).ad));
+      main.append(reasonChip(k.neden), el("span", null, devName(k.device, k.deviceName)));
       left.append(main, el("div", "kmeta", closureText(k) + (k.note ? " · " + k.note : "") + " · Ekleyen: " + (k.by || "—") + (k.cancelledCount ? " · " + k.cancelledCount + " rezervasyon iptal edildi" : "")));
       var rm = el("button", "cancel", "Kaldır"); rm.type = "button";
-      rm.setAttribute("aria-label", (k.deviceName || "") + " " + closureText(k) + " kapatmasını kaldır");
+      rm.setAttribute("aria-label", devName(k.device, k.deviceName) + " " + closureText(k) + " kapatmasını kaldır");
       rm.addEventListener("click", function () { openRemoveClosure(k); });
       li.append(left, rm); ul.append(li);
     });
@@ -1843,7 +1846,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
   function openRemoveClosure(k) {
     S.sheet = { kind: "kaldir" };
     openSheet(function (p) {
-      head(p, (k.deviceName || devOf(k.device).ad) + " · " + k.neden, "Kapatmayı kaldır");
+      head(p, devName(k.device, k.deviceName) + " · " + k.neden, "Kapatmayı kaldır");
       p.append(el("p", "ptext", closureText(k) + " kapatması kaldırılacak ve bu saatler yeniden rezervasyona açılacak. Kayıt silinmez; dökümde “Kaldırıldı” olarak görünür. Kapatırken iptal edilen rezervasyonlar geri gelmez."));
       var er = errBox(); p.append(er);
       var act = el("div", "actions"), no = btn("ghost", "Vazgeç"), ok = btn("danger", "Kapatmayı kaldır");
@@ -1877,7 +1880,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     DEVICES.map(function (d) { return d.id; }).concat(Object.keys(groups).filter(function (k) { return !DEV[k]; })).forEach(function (id) {
       var g = groups[id]; if (!g) return;
       var box = el("div", "fgroup"), h = el("div", "fgroup-h"), ul = el("ul", "flist");
-      h.append(svgEl(WARN), el("span", null, (g[0].deviceName || devOf(id).ad) + (g.length > 1 ? " · " + g.length + " bildirim" : "")));
+      h.append(svgEl(WARN), el("span", null, devName(id, g[0].deviceName) + (g.length > 1 ? " · " + g.length + " bildirim" : "")));
       g.forEach(function (f) {
         var li = el("li");
         li.append(el("span", "fmeta", stampTR(f.at) + " · " + (f.by || "") + (f.booking ? " · " + f.booking : "")), el("span", null, f.text));
@@ -1902,7 +1905,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     c.append(el("h2", null, "Son giderilenler"));
     list.forEach(function (f) {
       var li = el("li");
-      li.append(el("span", "rl-when", stampTR(f.at) + " · " + (f.deviceName || devOf(f.device).ad)), el("span", "pill aktif", "Giderildi"), el("span", "rl-who", f.text),
+      li.append(el("span", "rl-when", stampTR(f.at) + " · " + devName(f.device, f.deviceName)), el("span", "pill aktif", "Giderildi"), el("span", "rl-who", f.text),
         el("span", "rl-note", "Bildiren: " + (f.by || "—") + " · giderildi " + stampTR(f.fixedAt) + " · " + (f.fixedBy || "") + (f.fixNote ? " · " + f.fixNote : "")));
       rl.append(li);
     });
@@ -1926,7 +1929,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     var ids = g.map(function (x) { return x.id; });
     S.sheet = { kind: "gider" };
     openSheet(function (p) {
-      head(p, g[0].deviceName || devOf(devId).ad, "Arıza giderildi mi?");
+      head(p, devName(devId, g[0].deviceName), "Arıza giderildi mi?");
       p.append(el("p", "ptext", "Cihazdaki “Arıza bildirildi” işareti kaldırılacak" + (g.length > 1 ? " (" + g.length + " bildirim)" : "") + ". Kayıt silinmez; dökümde “Giderildi” olarak görünür."));
       if ((S.closures || []).some(function (k) { return k.device === devId && k.to >= S.today; })) {
         p.append(el("p", "lockinfo", "Bu cihaz için kapatılmış saatler var. Cihaz kullanıma hazırsa kapatmayı Bakım / arıza kapatma bölümünden kaldırın."));
@@ -2063,7 +2066,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
       var el2 = el("ul", "reclist");
       ev.slice(-10).reverse().forEach(function (e) {
         var li = el("li");
-        li.append(el("span", "rl-when", trDate(e.from) + " " + e.start + " → " + etuvEnd(e) + (e.hours != null ? " · " + num1(e.hours) + " sa" : "")),
+        li.append(el("span", "rl-when", devName(e.device, e.deviceName) + " · " + trDate(e.from) + " " + e.start + " → " + etuvEnd(e) + (e.hours != null ? " · " + num1(e.hours) + " sa" : "")),
           el("span", "pill " + (e.status === "aktif" ? "aktif" : "gecmis"), e.status === "aktif" ? "Sürüyor" : "Bitti"), el("span", "rl-who", e.name));
         var nt = [e.note, e.endedBy && e.endedBy !== "Kendisi" ? "sorumlu sonlandırdı" : ""].filter(Boolean).join(" · ");
         if (nt) li.append(el("span", "rl-note", nt));
@@ -2077,7 +2080,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
       var fr = el("ul", "reclist");
       fl.slice(-10).reverse().forEach(function (f) {
         var li = el("li");
-        li.append(el("span", "rl-when", stampTR(f.at) + " · " + (f.deviceName || devOf(f.device).ad)), el("span", "pill " + (f.status === "acik" ? "iptal" : "aktif"), f.status === "acik" ? "Açık" : "Giderildi"),
+        li.append(el("span", "rl-when", stampTR(f.at) + " · " + devName(f.device, f.deviceName)), el("span", "pill " + (f.status === "acik" ? "iptal" : "aktif"), f.status === "acik" ? "Açık" : "Giderildi"),
           el("span", "rl-who", f.text), el("span", "rl-note", "Bildiren: " + (f.by || "—") + (f.booking ? " · " + f.booking : "")));
         fr.append(li);
       });
@@ -2165,9 +2168,9 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     var ev = admEtuv();
     if (ev.length) {
       rp.append(el("h2", null, "Etüv kullanımları (" + ev.length + ")"));
-      var t4 = rpTable(["#", "Ad Soyad", "Başlangıç", "Bitiş", "Süre (sa)", "Durum", "Not"], [0, 4]);
+      var t4 = rpTable(["#", "Cihaz", "Ad Soyad", "Başlangıç", "Bitiş", "Süre (sa)", "Durum", "Not"], [0, 5]);
       ev.forEach(function (e, i) {
-        t4.add([String(i + 1), e.name, trDate(e.from) + " " + e.start, e.status === "aktif" ? "—" : trDate(e.to) + " " + e.end, e.hours != null ? num1(e.hours) : "",
+        t4.add([String(i + 1), devName(e.device, e.deviceName), e.name, trDate(e.from) + " " + e.start, e.status === "aktif" ? "—" : trDate(e.to) + " " + e.end, e.hours != null ? num1(e.hours) : "",
           e.status === "aktif" ? "Sürüyor" : e.endedBy && e.endedBy !== "Kendisi" ? "Sorumlu sonlandırdı" : "Bitti", e.note || ""]);
       });
       rp.append(t4.t);
@@ -2177,7 +2180,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
       rp.append(el("h2", null, "Arıza bildirimleri (" + fl.length + ")"));
       var t5 = rpTable(["Cihaz", "Bildirim", "Bildiren", "Rezervasyon", "Açıklama", "Durum"], []);
       fl.forEach(function (f) {
-        t5.add([f.deviceName || devOf(f.device).ad, stampTR(f.at), f.by || "", f.booking || "", f.text || "",
+        t5.add([devName(f.device, f.deviceName), stampTR(f.at), f.by || "", f.booking || "", f.text || "",
           f.status === "acik" ? "Açık" : "Giderildi " + stampTR(f.fixedAt) + (f.fixNote ? " (" + f.fixNote + ")" : "")]);
       });
       rp.append(t5.t);
@@ -2187,7 +2190,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
       rp.append(el("h2", null, "Bakım / arıza kapatmaları (" + ks.length + ")"));
       var t3 = rpTable(["Cihaz", "Tarih", "Saat", "Neden", "Açıklama", "Durum", "Ekleyen", "İptal edilen rez."], [7]);
       ks.forEach(function (k) {
-        t3.add([k.deviceName || devOf(k.device).ad, k.from === k.to ? trDate(k.from) : trDate(k.from) + " – " + trDate(k.to), isFullDay(k) ? "Tüm gün" : timeText(k), k.neden, k.note || "",
+        t3.add([devName(k.device, k.deviceName), k.from === k.to ? trDate(k.from) : trDate(k.from) + " – " + trDate(k.to), isFullDay(k) ? "Tüm gün" : timeText(k), k.neden, k.note || "",
           k.status === "aktif" ? "Aktif" : "Kaldırıldı " + stampTR(k.removed), k.by || "", String(k.cancelledCount || 0)]);
       });
       rp.append(t3.t);
@@ -2295,7 +2298,7 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
     var dRef = "A1:M" + d.length;
     var k3 = [[H("Kayıt No"), H("Cihaz"), H("İlk gün"), H("Son gün"), H("Başlangıç"), H("Bitiş"), H("Neden"), H("Açıklama"), H("Durum"), H("Ekleyen"), H("Eklenme zamanı"), H("Kaldıran"), H("Kaldırılma zamanı"), H("İptal edilen rezervasyon")]];
     admClosures().forEach(function (k) {
-      k3.push([k.id, k.deviceName || devOf(k.device).ad, { v: xDate(k.from), s: 2 }, { v: xDate(k.to), s: 2 }, { v: xTime(k.start), s: 3 }, { v: xTime(k.end), s: 3 }, k.neden, k.note || "",
+      k3.push([k.id, devName(k.device, k.deviceName), { v: xDate(k.from), s: 2 }, { v: xDate(k.to), s: 2 }, { v: xTime(k.start), s: 3 }, { v: xTime(k.end), s: 3 }, k.neden, k.note || "",
         k.status === "aktif" ? "Aktif" : "Kaldırıldı", k.by || "", k.created ? { v: xStamp(k.created), s: 5 } : "", k.removedBy || "", k.removed ? { v: xStamp(k.removed), s: 5 } : "", k.cancelledCount || 0]);
     });
     var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
@@ -2315,13 +2318,13 @@ h1{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:b
       '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
     var e5 = [[H("Kayıt No"), H("Cihaz"), H("Ad Soyad"), H("Başlangıç tarihi"), H("Başlangıç saati"), H("Bitiş tarihi"), H("Bitiş saati"), H("Süre (saat)"), H("Durum"), H("Not"), H("Bitiren")]];
     ev.forEach(function (e) {
-      e5.push([e.id, e.deviceName || devOf(e.device).ad, e.name, { v: xDate(e.from), s: 2 }, { v: xTime(e.start), s: 3 },
+      e5.push([e.id, devName(e.device, e.deviceName), e.name, { v: xDate(e.from), s: 2 }, { v: xTime(e.start), s: 3 },
         e.to ? { v: xDate(e.to), s: 2 } : "", e.end ? { v: xTime(e.end), s: 3 } : "", e.hours != null ? { v: e.hours, s: 4 } : "",
         e.status === "aktif" ? "Sürüyor" : "Bitti", e.note || "", e.endedBy || ""]);
     });
     var a6 = [[H("Kayıt No"), H("Cihaz"), H("Bildirim zamanı"), H("Bildiren"), H("Rezervasyon"), H("Açıklama"), H("Durum"), H("Giderilme zamanı"), H("Gideren"), H("Sorumlu notu")]];
     fl.forEach(function (f) {
-      a6.push([f.id, f.deviceName || devOf(f.device).ad, f.at ? { v: xStamp(f.at), s: 5 } : "", f.by || "", f.booking || "", f.text || "",
+      a6.push([f.id, devName(f.device, f.deviceName), f.at ? { v: xStamp(f.at), s: 5 } : "", f.by || "", f.booking || "", f.text || "",
         f.status === "acik" ? "Açık" : "Giderildi", f.fixedAt ? { v: xStamp(f.fixedAt), s: 5 } : "", f.fixedBy || "", f.fixNote || ""]);
     });
     var sheets = [
